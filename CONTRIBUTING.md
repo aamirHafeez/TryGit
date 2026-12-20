@@ -44,3 +44,14 @@ When upgrading Prettier, run the native comparison in `tests/adapters.test.mjs` 
 To rebuild the Go commands on Linux, install Go 1.27.5 and run `bash scripts/build-tools.sh`. The pinned module inputs live in `tools/gojq/`. This refreshes the vendored upstream README, license and `public/go-notices.txt`. After changing dependencies used in workers or fonts, review `scripts/notices.mjs` and run `node scripts/notices.mjs`.
 
 The [review](docs/review.md) includes the benchmark method. Attach before-and-after numbers for performance changes and report regressions as well as wins.
+
+## Prepare a release
+
+After the tests pass on `main`, create an empty draft targeting the full commit SHA. The tag must be `v` followed by the three-part version in `package.json`.
+
+```sh
+gh release create "v$(node -p 'require("./package.json").version')" --draft --target "$(git rev-parse HEAD)" --notes-file release-notes.md
+gh workflow run prepare-draft.yml --ref main
+```
+
+The manual [download workflow](.github/workflows/prepare-draft.yml) builds and verifies the site with read-only permissions. A separate job checks the draft and attaches the files. It leaves the draft unpublished and refuses to replace existing downloads. Review the notes, compare the checksums and test a clean installation before publishing. Publication starts the [Pages workflow](.github/workflows/pages.yml).

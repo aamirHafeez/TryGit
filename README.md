@@ -3,7 +3,7 @@
 <p align="center"><strong>Give the command examples in your README a Run button.</strong></p>
 <p align="center"><a href="https://aamirhafeez.github.io/TryGit/#gojq/4"><img src="src/badge.svg" alt="Try gojq in your browser" /></a></p>
 
-[Open the demo](https://aamirhafeez.github.io/TryGit/#gojq/4) · [Download the offline file](https://github.com/aamirHafeez/TryGit/releases/download/v0.2.0/trygit-offline.html) · [Add your tool](#add-your-tool) · [Publish on GitHub Pages](docs/maintainers.md#publish-on-github-pages)
+[Open the demo](https://aamirhafeez.github.io/TryGit/#gojq/4) · [Download the offline file](https://github.com/aamirHafeez/TryGit/releases/download/v0.2.0/trygit-offline.html) · [22-second walkthrough](https://github.com/aamirHafeez/TryGit/blob/main/media/README.md) · [Add your tool](#add-your-tool) · [Publish on GitHub Pages](docs/maintainers.md#publish-on-github-pages)
 
 TryGit turns a CLI and its README examples into a static playground. Follow the badge to edit arguments, drop in a file and run the command in your browser. Maintainers can run `trygit verify` in CI to catch examples whose output has changed.
 
