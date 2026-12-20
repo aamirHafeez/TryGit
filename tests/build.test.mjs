@@ -84,11 +84,15 @@ test('strict validation rejects unusable examples before publication', async (t)
   const c = await loadCatalog(path)
   assert.ok(!c.files.get('catalog.json').includes('keep private'))
 })
-test('verification runs examples without reference output and checks adapter output line by line', async () => {
+test('verification runs examples without reference output and checks adapter output line by line', async (t) => {
   const ex = { title: 'Header', input: '# Hi', args: '--gfm' }
   const verifyExamples = (examples) =>
     verify({ tools: [{ runtime: 'marked', examples, name: 'Markdown' }], files: new Map() })
+  const log = t.mock.method(console, 'log', () => {})
+  await verifyExamples([{ ...ex, expected: '<h1>Hi</h1>' }])
+  assert.equal(log.mock.calls.at(-1).arguments[0], 'Ran 1 example. Matched 1 documented output.')
   assert.deepEqual(await verifyExamples([ex, { ...ex, expected: '<h1>Hi</h1>' }]), { count: 2, compared: 1 })
+  assert.equal(log.mock.calls.at(-1).arguments[0], 'Ran 2 examples. Matched 1 documented output.')
   await assert.rejects(verifyExamples([{ ...ex, expected: '<h1>Other</h1>' }]), /line 1/)
   await assert.rejects(
     verify({

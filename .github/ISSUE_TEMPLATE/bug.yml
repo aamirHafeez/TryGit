@@ -1,0 +1,48 @@
+name: Report a bug
+description: Show how to reproduce a wrong result, failed build or interface problem.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing TryGit. Issues are public. Use a small example with invented data and remove private URLs, credentials and personal file paths.
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where did this happen?
+      options:
+        - Hosted playground
+        - Downloaded offline HTML
+        - Local development server
+        - CLI or GitHub Action
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Environment
+      description: TryGit version or commit, operating system and browser or Node version
+      placeholder: "TryGit 0.2.0, Ubuntu, Node 24"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Smallest example
+      description: Include the tool name, command arguments, sample input and steps to run it.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened?
+      description: Paste the output or the exact error with any private information removed.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen?
+      description: For an output difference, include the native tool version and its output if available.
+    validations:
+      required: true

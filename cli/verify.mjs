@@ -61,6 +61,8 @@ export async function verify({ tools, files }) {
     })
   }
   if (!count) throw Error('No examples were found.')
-  console.log('Ran ' + count + ' examples. Matched ' + compared + ' documented outputs.')
+  const examples = count === 1 ? 'example' : 'examples'
+  const outputs = compared === 1 ? 'output' : 'outputs'
+  console.log(`Ran ${count} ${examples}. Matched ${compared} documented ${outputs}.`)
   return { count, compared }
 }

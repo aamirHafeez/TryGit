@@ -1,0 +1,38 @@
+name: Suggest a command
+description: Share a CLI example that would benefit from a browser demo.
+title: "[Tool] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One short command is enough to start. Use only public documentation and sample data. Please leave out credentials and private files.
+  - type: input
+    id: project
+    attributes:
+      label: Public repository or documentation
+      description: Link to the tool and, if possible, the README section with the command.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: What should a reader be able to try?
+      description: Include the command, a short input and the expected output.
+      render: shell
+    validations:
+      required: true
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: How does the tool run?
+      options:
+        - Go command
+        - Rust command
+        - Precompiled WASI Preview 1 command
+        - JavaScript library
+        - Other or unknown
+  - type: textarea
+    id: requirements
+    attributes:
+      label: Extra requirements
+      description: Does the example need files, network access or interactive prompts? TryGit currently supports text input and one optional read-only file.

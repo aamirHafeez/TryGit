@@ -2,6 +2,14 @@
   "name": "trygit-playground",
   "version": "0.2.0",
   "description": "Publish interactive, browser-local playgrounds for your command-line tools.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aamirHafeez/TryGit.git"
+  },
+  "homepage": "https://github.com/aamirHafeez/TryGit#readme",
+  "bugs": {
+    "url": "https://github.com/aamirHafeez/TryGit/issues"
+  },
   "type": "module",
   "license": "MIT",
   "bin": {
