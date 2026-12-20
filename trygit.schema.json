@@ -6,6 +6,10 @@
   "additionalProperties": false,
   "properties": {
     "$schema": { "type": "string" },
+    "repository": {
+      "$ref": "#/$defs/repository",
+      "description": "Optional GitHub repository linked from the hosted playground."
+    },
     "tools": {
       "description": "Commands in sidebar order. Keep IDs and example order stable for shared links.",
       "type": "array",
@@ -14,6 +18,11 @@
     }
   },
   "$defs": {
+    "repository": {
+      "type": "string",
+      "pattern": "^[\\w-]+/(?!\\.{1,2}$)[\\w.-]+$",
+      "examples": ["owner/project"]
+    },
     "language": {
       "enum": ["text", "json", "js", "ts", "sql", "markdown", "html", "go", "yaml", "css", "csv", "rust"]
     },
@@ -36,11 +45,7 @@
         },
         "description": { "type": "string" },
         "version": { "type": "string", "description": "Version number without a leading v." },
-        "repo": {
-          "type": "string",
-          "pattern": "^[\\w-]+/(?!\\.{1,2}$)[\\w.-]+$",
-          "examples": ["owner/project"]
-        },
+        "repo": { "$ref": "#/$defs/repository" },
         "runtime": { "enum": ["wasi", "prettier", "sqljs", "marked", "terser", "yaml"], "default": "wasi" },
         "wasm": {
           "$ref": "#/$defs/label",

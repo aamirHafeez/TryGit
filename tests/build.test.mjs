@@ -84,6 +84,22 @@ test('strict validation rejects unusable examples before publication', async (t)
   const c = await loadCatalog(path)
   assert.ok(!c.files.get('catalog.json').includes('keep private'))
 })
+test('project and tool repositories are optional GitHub slugs', async (t) => {
+  const path = join(await workspace(t), 'trygit.json')
+  const tools = [{ id: 'demo', runtime: 'marked', repo: 'example/markdown.js' }]
+  const load = async (repository, items = tools) => {
+    await writeFile(path, JSON.stringify({ tools: items, repository }))
+    return JSON.parse((await loadCatalog(path)).files.get('catalog.json'))
+  }
+  assert.equal(Object.hasOwn(await load(), 'repository'), false)
+  const valid = await load('my-org/site.example')
+  assert.equal(valid.repository, 'my-org/site.example')
+  assert.equal(valid.tools[0].repo, 'example/markdown.js')
+  for (const value of [null, '', 'project', 'a/..', 'a/.', 'b/x/y', 'https://github.com/a/b', 'a/b?edit']) {
+    await assert.rejects(load(value), /GitHub owner\/repo/)
+    await assert.rejects(load(undefined, [{ ...tools[0], repo: value }]), /GitHub owner\/repo/)
+  }
+})
 test('verification runs examples without reference output and checks adapter output line by line', async (t) => {
   const ex = { title: 'Header', input: '# Hi', args: '--gfm' }
   const verifyExamples = (examples) =>

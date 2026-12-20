@@ -109,7 +109,7 @@ function compress(catalog, compact) {
     files.set(wasm, zlib.gzipSync(raw, { level: 9 }))
     return { ...tool, wasm }
   })
-  files.set('catalog.json', JSON.stringify({ tools }))
+  files.set('catalog.json', JSON.stringify({ repository: catalog.repository, tools }))
   return { files, tools }
 }
 function addAssets(files, portable) {

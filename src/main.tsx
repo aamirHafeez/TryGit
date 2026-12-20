@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
+import { MarkGithubIcon } from '@primer/octicons-react'
 import {
   ArrowUpRight,
   BookOpen,
@@ -35,7 +36,7 @@ const initialTheme = () => {
   } catch {}
   return systemDark.matches
 }
-function App({ initial }: { initial: Tool[] }) {
+function App({ initial, repository }: { initial: Tool[]; repository?: string }) {
   const [tools, setTools] = useState(initial)
   const [drafts] = useState<Drafts>(() => new Map())
   const [slot] = useState(() => new WorkerSlot())
@@ -295,6 +296,18 @@ function App({ initial }: { initial: Tool[] }) {
               <span>Source code</span>
             </a>
           )}
+          {repository && !source && !portable && (
+            <a
+              className="plain source"
+              href={'https://github.com/' + repository}
+              target="_blank"
+              rel="noreferrer"
+              title={repository}
+            >
+              <MarkGithubIcon size={17} />
+              <span>GitHub</span>
+            </a>
+          )}
           <i />
           <IconButton
             label={dark ? 'Light mode' : 'Dark mode'}
@@ -338,6 +351,7 @@ function App({ initial }: { initial: Tool[] }) {
       {dialog && (
         <Dialogs
           kind={dialog}
+          repository={repository}
           close={() => open(null)}
           tool={tool}
           notify={notify}
@@ -367,7 +381,7 @@ async function load() {
     ? JSON.parse(embedded.textContent ?? '')
     : await (await fetch('./catalog.json')).json()
   if (!Array.isArray(catalog.tools) || !catalog.tools.length) throw Error('Empty catalog')
-  root.render(<App initial={catalog.tools} />)
+  root.render(<App initial={catalog.tools} repository={catalog.repository} />)
 }
 load().catch(() =>
   root.render(

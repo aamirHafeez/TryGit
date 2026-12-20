@@ -18,6 +18,7 @@ import { createWasi } from '../src/wasi.mjs'
 export const idPattern = /^[a-z0-9][a-z0-9_-]{0,49}$/
 const languages = ['text', 'json', 'js', 'ts', 'sql', 'markdown', 'html', 'go', 'yaml', 'css', 'csv', 'rust']
 const isText = (v) => typeof v === 'string'
+const isRepository = (v) => isText(v) && /^[\w-]+\/(?!\.{1,2}$)[\w.-]+$/.test(v)
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 const required = (condition, message) => {
   if (!condition) throw Error(message)
@@ -142,11 +143,7 @@ async function readTool(tool, base, files, sources) {
     [name, version, description, command].every(isText) && validFilename(command) && name.trim(),
     'Use a display name and a simple command token.',
   )
-  required(
-    repo === undefined ||
-      (isText(repo) && /^[\w-]+\/[\w.-]+$/.test(repo) && !['.', '..'].includes(repo.split('/')[1])),
-    'Expected a GitHub owner/repo.',
-  )
+  required(repo === undefined || isRepository(repo), 'Expected a GitHub owner/repo.')
   required(language(inputLang) && language(outputLang), 'Unknown editor language.')
   const buildSources = ['wasm', 'goPackage', 'cargoBin'].filter((key) => tool[key] !== undefined)
   if (runtime === 'wasi') {
@@ -228,6 +225,11 @@ async function readTool(tool, base, files, sources) {
 export async function loadCatalog(path) {
   const config = JSON.parse(await utf8(path))
   required(Array.isArray(config?.tools) && config.tools.length, 'Expected a non-empty tools array.')
+  const { repository } = config
+  required(
+    repository === undefined || isRepository(repository),
+    'Expected a GitHub owner/repo for repository.',
+  )
   const base = dirname(resolve(path))
   const files = new Map(),
     ids = new Set(),
@@ -243,6 +245,6 @@ export async function loadCatalog(path) {
       throw Error(id + ': ' + error.message, { cause: error })
     }
   }
-  files.set('catalog.json', JSON.stringify({ tools }))
-  return { tools, files, sources }
+  files.set('catalog.json', JSON.stringify({ repository, tools }))
+  return { repository, tools, files, sources }
 }

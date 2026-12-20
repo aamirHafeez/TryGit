@@ -11,6 +11,7 @@ import type { Tool } from './model'
 export type DialogKind = 'docs' | 'add' | 'share' | 'publish' | 'keys'
 export function Dialogs({
   kind,
+  repository,
   close,
   add,
   tool,
@@ -18,6 +19,7 @@ export function Dialogs({
   notify,
 }: {
   kind: DialogKind
+  repository?: string
   close: () => void
   add: (tool: Tool) => void
   tool: Tool
@@ -210,6 +212,13 @@ export function Dialogs({
             <BookOpen />
             Using the playground
           </h3>
+          {!portable && repository && (
+            <p>
+              <a href={'https://github.com/' + repository} target="_blank" rel="noreferrer">
+                View {repository} on GitHub
+              </a>
+            </p>
+          )}
           <p>
             Choose a tool and example. Edit the command arguments or input, then press{' '}
             <kbd>{shortcut} Enter</kbd> to run. Drop a UTF-8 text file up to 1 MiB onto Input. Download or
@@ -258,10 +267,14 @@ export function Dialogs({
             Create a playground
           </h3>
           <p>
-            Use Node.js 22.13 or later. In the TryGit source directory install dependencies and build the
+            Use Node.js 22.13 or later. In the TryGit source directory, install dependencies and build the
             example site.
           </p>
-          <pre>{'npm ci\nnpm run build\nnpm run preview'}</pre>
+          <pre>
+            {
+              'git clone https://github.com/aamirHafeez/TryGit.git\ncd TryGit\nnpm ci\nnpm run build\nnpm run preview'
+            }
+          </pre>
           <p>
             To build your own site, run these commands from your project with the path to the TryGit checkout.
           </p>
@@ -284,7 +297,16 @@ export function Dialogs({
           <p>
             Publish <code>dist/</code> on GitHub Pages. The source includes an Action, a release workflow, and
             instructions for building Go and Rust commands. Open the deployed site and choose Share to copy
-            your badge.
+            your badge.{' '}
+            {!portable && (
+              <a
+                href="https://github.com/aamirHafeez/TryGit/blob/main/docs/maintainers.md"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Read the maintainer guide
+              </a>
+            )}
           </p>
         </>
       )}

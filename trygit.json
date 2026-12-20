@@ -1,5 +1,6 @@
 {
   "$schema": "./trygit.schema.json",
+  "repository": "aamirHafeez/TryGit",
   "tools": [
     {
       "id": "gojq",

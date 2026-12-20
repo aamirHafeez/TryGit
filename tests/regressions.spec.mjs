@@ -269,12 +269,23 @@ test('search by example name goes directly to the matching preset', async ({ pag
 
 test('help follows the selected command and shows only relevant examples', async ({ page }) => {
   await visit(page, '#sqljs/1')
+  const homepage = 'https://github.com/aamirHafeez/TryGit'
+  const github = page.getByRole('navigation').getByRole('link', { name: 'GitHub' })
+  await expect(github).toHaveAttribute('href', homepage)
+  await expect(github).toHaveAttribute('rel', 'noreferrer')
+  await page.setViewportSize({ width: 360, height: 760 })
   await button(page, 'Docs').click()
   const doc = page.getByRole('dialog')
+  await expect(doc.getByRole('link', { name: /on GitHub/ })).toHaveAttribute('href', homepage)
   await expect(doc).toContainText('Using SQLite')
   await doc.getByText('Example commands for sql.js').click()
   await expect(doc.locator('pre').last()).toHaveText('sql.js --csv')
   await expect(doc).not.toContainText('Prettier')
+  await button(page, 'Publish').click()
+  await expect(doc.getByRole('link', { name: 'Read the maintainer guide' })).toHaveAttribute(
+    'href',
+    homepage + '/blob/main/docs/maintainers.md',
+  )
   await page.keyboard.press('Escape')
   await expect(button(page, 'Docs')).toBeFocused()
 })
@@ -288,6 +299,7 @@ test('@portable a downloaded site links to its offline edition before the app st
   await fallback.click()
   await success(page)
   await expect(button(page, 'Share')).toHaveCount(0)
+  await expect(page.getByRole('navigation').getByRole('link', { name: 'GitHub' })).toHaveCount(0)
 })
 
 test('Prettier formats embedded languages in edited Markdown and HTML', async ({ page }) => {
