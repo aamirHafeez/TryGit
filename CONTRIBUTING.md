@@ -20,6 +20,19 @@ On Linux, Playwright may need OS packages. Its `install --with-deps` option inst
 
 Run `npm run dev` to work on the UI. Capture screenshots at both desktop and phone widths for visual changes. Check keyboard navigation, light and dark themes, cancellation and stale results.
 
+### Project website
+
+TryGit's own Pages deployment adds [an introduction](https://aamirhafeez.github.io/TryGit/start/), a video and two starter downloads. Ordinary CLI builds and the offline file stay independent of this page. To test it from the repository root, use Node 24 and run these commands.
+
+```sh
+npm run build:compact
+node website/build.mjs
+npx playwright test --config=website/playwright.config.mjs
+npm run preview
+```
+
+Open [the introduction](http://localhost:3000/start/). The demo uses the same gojq module as the playground. The download builder packages selected files from `examples/` with a pinned release of the CLI and action. When changing that version, refresh the starter lockfile and test both extracted projects with `npm ci`, `npm run verify` and `npm run build`.
+
 ## Project map
 
 | Files | Responsibility |

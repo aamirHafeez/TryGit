@@ -1,0 +1,17 @@
+{
+  "name": "trygit-cli-starter",
+  "private": true,
+  "version": "0.0.1",
+  "devDependencies": {
+    "trygit-playground": "https://github.com/aamirHafeez/TryGit/releases/download/v0.2.0/trygit-playground-0.2.0.tgz"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "verify": "trygit verify",
+    "build": "trygit build --portable",
+    "preview": "trygit serve"
+  }
+}

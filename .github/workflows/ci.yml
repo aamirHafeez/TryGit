@@ -42,6 +42,8 @@ jobs:
       - run: npm run test:browsers
       - run: npm run build:compact
       - run: npx playwright test --grep 'portable|preset|recover after an incomplete'
+      - run: node website/build.mjs
+      - run: npx playwright test --config=website/playwright.config.mjs
   examples:
     runs-on: ubuntu-latest
     steps:

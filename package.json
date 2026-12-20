@@ -26,7 +26,7 @@
     "test:e2e": "playwright test --project=chromium --grep-invert @portable",
     "check": "node cli/trygit.mjs check",
     "verify": "node cli/trygit.mjs verify",
-    "format:check": "prettier --check src cli tests scripts/*.mjs playwright.config.mjs",
+    "format:check": "prettier --check src cli tests scripts/*.mjs playwright.config.mjs \"website/*.{mjs,ts,html,css}\"",
     "build:portable": "npm run build -- --portable",
     "test:browsers": "npm run build:portable && playwright test",
     "build:compact": "npm run build -- --portable --compact",

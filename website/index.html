@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TryGit — Give your README a Run button</title>
+    <meta
+      name="description"
+      content="Turn CLI examples into runnable browser demos. Try gojq live or start with a Go or Rust project. Check the same examples in CI."
+    />
+    <meta name="theme-color" content="#f5f8ff" />
+    <link rel="icon" href="../public/logo.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./start.ts"></script>
+  </head>
+  <body>
+    <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="up" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11" /></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></symbol>
+      <symbol id="play" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M5 4a1.7 1.7 0 0 1 2.5-1.5l13 8a1.74 1.74 0 0 1 0 3l-13 8A1.7 1.7 0 0 1 5 20Z"
+        />
+      </symbol>
+      <symbol id="branch" viewBox="0 0 24 24">
+        <path d="M6 7v10m0-3c0-4 12 0 12-7" />
+        <circle cx="6" cy="5" r="2.5" />
+        <circle cx="6" cy="19" r="2.5" />
+        <circle cx="18" cy="5" r="2.5" />
+      </symbol>
+      <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7" /></symbol>
+      <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6" /></symbol>
+      <symbol id="link" viewBox="0 0 24 24">
+        <path d="m10 13 4-4m-6 2-3 3a4 4 0 0 0 6 6l4-4m-6-8 4-4a4 4 0 0 1 6 6l-3 3" />
+      </symbol>
+    </svg>
+    <a class="skip" href="#main">Skip to the example</a>
+    <header>
+      <nav class="wrap" aria-label="Main">
+        <a href="../" class="brand"><img src="../public/logo.svg" width="38" height="38" alt="" />TryGit</a>
+        <a class="nav-link" href="../#gojq/4">Playground</a>
+        <a class="nav-link secondary-link" href="#starters">Starters</a>
+        <a
+          class="nav-link secondary-link"
+          href="https://github.com/aamirHafeez/TryGit/blob/main/docs/maintainers.md"
+          >Docs</a
+        >
+        <a class="btn outline git" href="https://github.com/aamirHafeez/TryGit"
+          ><svg aria-hidden="true"><use href="#branch" /></svg>GitHub<svg aria-hidden="true">
+            <use href="#up" /></svg
+        ></a>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="wash">
+        <div class="wrap hero">
+          <div class="pitch">
+            <a class="version" href="https://github.com/aamirHafeez/TryGit/releases/tag/v0.2.0"
+              ><b>v0.2.0</b> Open source · MIT <svg aria-hidden="true"><use href="#up" /></svg
+            ></a>
+            <h1>
+              Give your<br />
+              README a<br />
+              <em>Run button.</em>
+            </h1>
+            <p>
+              Let readers try your CLI in their browser. Check the same examples in CI and catch outdated
+              output before you ship.
+            </p>
+            <div class="actions">
+              <a class="btn primary" href="#starters"
+                >Add your CLI<svg aria-hidden="true"><use href="#arrow" /></svg
+              ></a>
+              <a class="btn outline" id="watch" href="./trygit-demo.mp4"
+                ><svg aria-hidden="true"><use href="#play" /></svg>Watch 22s</a
+              >
+            </div>
+          </div>
+          <div class="example">
+            <div class="window">
+              <div class="bar">
+                <span class="term"
+                  ><svg aria-hidden="true"><use href="#terminal" /></svg
+                ></span>
+                <strong>gojq</strong><span class="file">README.md</span>
+                <span class="badge">Browser demo</span>
+              </div>
+              <div id="fallback" class="inside">
+                <p>Filter the numbers in a JSON array with gojq.</p>
+                <pre>[3, 1, 4, 1, 5]</pre>
+                <pre>gojq -c 'map(select(. &gt; 2))'</pre>
+                <pre>[3,4,5]</pre>
+                <a class="btn primary" href="../#gojq/4">Open the full playground</a>
+              </div>
+              <form id="demo" aria-label="Try the gojq filter" hidden>
+                <div class="inside">
+                  <div class="label">Input</div>
+                  <code class="input"
+                    >[<span>3</span>, <span>1</span>, <span>4</span>, <span>1</span>, <span>5</span>]</code
+                  >
+                  <div class="label">Command</div>
+                  <div class="cmd">
+                    <code><b>gojq</b> -c <span>'map(select(. &gt; </span></code
+                    ><span class="field"
+                      ><select id="threshold" aria-label="Filter threshold" aria-describedby="hint">
+                        <option>0</option>
+                        <option>1</option>
+                        <option selected>2</option>
+                        <option>3</option>
+                        <option>4</option>
+                        <option>5</option>
+                      </select></span
+                    ><code><span>))'</span></code>
+                  </div>
+                  <div class="controls">
+                    <button type="submit" class="btn primary" id="run">
+                      <svg aria-hidden="true"><use href="#play" /></svg>Run
+                    </button>
+                    <button type="button" id="reset">
+                      <svg aria-hidden="true"><use href="#reset-icon" /></svg>Reset
+                    </button>
+                  </div>
+                </div>
+                <div class="result" role="status" aria-atomic="true">
+                  <div class="row">
+                    <span class="label">Output</span><span id="status">From the README</span>
+                  </div>
+                  <code id="output">[3,4,5]</code>
+                </div>
+              </form>
+            </div>
+            <p id="hint">
+              <span id="tip" hidden
+                >Change <strong>2</strong> to <strong>3</strong> and press <strong>Run</strong>.</span
+              >
+              <a href="../#gojq/4"
+                >Open full example <svg aria-hidden="true"><use href="#up" /></svg
+              ></a>
+            </p>
+          </div>
+        </div>
+      </section>
+      <section class="tools wrap" aria-label="Try the bundled tools">
+        <h2>Explore 28 examples</h2>
+        <div class="all-tools">
+          <a href="../#gojq/0">gojq</a><a href="../#prettier/0">Prettier</a><a href="../#sqljs/0">SQLite</a
+          ><a href="../#gofmt/0">gofmt</a><a href="../#marked/0">Marked</a><a href="../#yaml/0">js-yaml</a
+          ><a href="../#terser/0">Terser</a>
+        </div>
+      </section>
+      <section class="wrap start" id="starters">
+        <div class="intro">
+          <div>
+            <div class="overline">For maintainers</div>
+            <h2>Start with one command.</h2>
+          </div>
+          <p>
+            Choose a starter with two working README examples, an output check and a manual GitHub Pages
+            workflow.
+          </p>
+        </div>
+        <div class="cards">
+          <article>
+            <div class="row"><span class="language go">Go</span><code>upper</code></div>
+            <h3>Transform text from stdin</h3>
+            <p>Compile a Go command to WebAssembly. Try it with a single line or a block of text.</p>
+            <div class="code">
+              <code><span>$</span> echo 'hello, world' | upper<br />HELLO, WORLD</code>
+            </div>
+            <div class="links">
+              <a href="./trygit-go-starter.zip" class="btn outline" download
+                ><svg aria-hidden="true"><use href="#down" /></svg>Go starter</a
+              ><small>Go 1.22+</small>
+            </div>
+          </article>
+          <article>
+            <div class="row"><span class="language rust">Rust</span><code>words</code></div>
+            <h3>Read a named file</h3>
+            <p>Count words with a Rust command. Use standard input or the included text file.</p>
+            <div class="code">
+              <code><span>$</span> words notes.txt<br />3</code>
+            </div>
+            <div class="links">
+              <a href="./trygit-rust-starter.zip" class="btn outline" download
+                ><svg aria-hidden="true"><use href="#down" /></svg>Rust starter</a
+              ><small>Rust · wasm32-wasip1</small>
+            </div>
+          </article>
+        </div>
+        <div class="steps">
+          <div>
+            <h3>Make the example yours</h3>
+            <p>
+              Extract a ZIP, review its README and use Node 24 with the matching compiler. Change an expected
+              line to see verification fail, then correct it.
+            </p>
+            <p>
+              After deploying your site, choose <strong>Share → Copy Markdown</strong> to put the badge in
+              your own README.
+            </p>
+            <div class="links">
+              <a href="https://github.com/aamirHafeez/TryGit/blob/main/docs/maintainers.md"
+                >Read the guide <svg aria-hidden="true"><use href="#up" /></svg></a
+              ><a href="./SHA256SUMS.txt">Checksums</a>
+            </div>
+          </div>
+          <pre><code><span>$</span> npm ci
+<span>$</span> npm run verify
+<span>$</span> npm run build
+<span>$</span> npm run preview</code></pre>
+        </div>
+      </section>
+      <section class="invite">
+        <div class="wrap">
+          <div>
+            <div class="overline">Community</div>
+            <h2>Which CLI should we try next?</h2>
+            <p>
+              Reply on GitHub with one command, a small public input and the result you expect. Leave out
+              credentials and private files.
+            </p>
+            <a class="btn primary" href="https://github.com/aamirHafeez/TryGit/issues/1"
+              >Suggest a command<svg aria-hidden="true"><use href="#up" /></svg
+            ></a>
+          </div>
+          <img src="../src/stack.svg" alt="" width="500" height="200" />
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a class="brand" href="../"><img src="../public/logo.svg" alt="" width="32" height="32" />TryGit</a>
+      <div class="share">
+        <span id="copied" role="status"></span
+        ><input type="text" aria-label="Page link" readonly id="url" hidden /><button id="copy" hidden>
+          <svg aria-hidden="true"><use href="#link" /></svg>Copy page link
+        </button>
+      </div>
+      <a href="https://github.com/aamirHafeez/TryGit/releases/tag/v0.2.0">Downloads</a>
+      <a href="https://github.com/aamirHafeez/TryGit/blob/main/LICENSE">License</a>
+    </footer>
+    <dialog id="tour" aria-labelledby="tour-title">
+      <div class="tour-body">
+        <div class="row">
+          <h2 id="tour-title">From README to verified output</h2>
+          <button id="close" aria-label="Close video" autofocus>×</button>
+        </div>
+        <video
+          id="clip"
+          controls
+          muted
+          playsinline
+          preload="none"
+          aria-label="Silent 22-second walkthrough with on-screen text"
+          src="./trygit-demo.mp4"
+        ></video>
+        <div class="row caption">
+          <a href="https://github.com/aamirHafeez/TryGit/blob/main/media/README.md">Read the transcript</a
+          ><a href="./trygit-demo.mp4" download>Download MP4</a>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

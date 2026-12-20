@@ -94,6 +94,18 @@ npx trygit serve
 
 `dev` watches the config, referenced READMEs and prebuilt modules. After changing Go or Rust source, restart the development server to recompile it. `serve` previews a finished site on port 4173. Both servers bind to loopback by default. Set `--port` to change the port.
 
+### Add the check to CI
+
+The [Go and Rust starter projects](https://aamirhafeez.github.io/TryGit/start/#starters) each include a lockfile and an `npm run verify` script. In a trusted checkout with Node 24 and the compiler installed, add these steps to your existing test job. Rust also needs the `wasm32-wasip1` target.
+
+```yaml
+- run: npm ci
+- name: Check the documented output
+  run: npm run verify
+```
+
+The check needs no deployment credentials. To test the failure path, change one result line in a starter README and run the same command locally. The error identifies the example and the first line that differs. Restore the result before merging.
+
 ## Build formats
 
 `build` produces a static site without executing the presets. Use `verify` before publishing. A single-tool site opens with the library collapsed. The sidebar toggle or **Ctrl/⌘+K** reveals it.
@@ -108,14 +120,14 @@ Select **Settings → Pages → Build and deployment → GitHub Actions**. After
 
 The equivalent command for this repository is `gh workflow run pages.yml --ref main`. Publishing a release and deploying Pages are separate steps. A release event runs from a tag, which a branch-only Pages environment will reject. If you copied the workflow from the v0.2.0 archive, use the current workflow above to keep the branch protection in place.
 
-For another repository, copy that workflow and replace the local `uses: ./` step with the steps below. The example pins the TryGit action to a [specific revision](https://github.com/aamirHafeez/TryGit/commit/d0617782419cfb2dcf58e11d5c7e8edc115a468c) so the code stays fixed until you update it. Omit Go setup for a precompiled module. For Rust, install a toolchain with the `wasm32-wasip1` target.
+For another repository, omit the TryGit introduction step and replace the local `uses: ./` step with the steps below. The example pins the TryGit action to [v0.2.0](https://github.com/aamirHafeez/TryGit/commit/f997f2fd90f097e6e894755ebda96cd50c92e79a) so the code stays fixed until you update it. Omit Go setup for a precompiled module. For Rust, install a toolchain with the `wasm32-wasip1` target.
 
 ```yaml
 - uses: actions/setup-go@v6
   with:
     go-version: stable
     cache: false
-- uses: aamirHafeez/TryGit@d0617782419cfb2dcf58e11d5c7e8edc115a468c
+- uses: aamirHafeez/TryGit@f997f2fd90f097e6e894755ebda96cd50c92e79a
   with:
     config: trygit.json
     output: dist
