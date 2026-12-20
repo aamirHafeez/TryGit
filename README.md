@@ -1,12 +1,24 @@
 <p align="center"><img src="public/logo.svg" alt="" width="56" /></p>
 <h1 align="center">TryGit</h1>
 <p align="center"><strong>Give the command examples in your README a Run button.</strong></p>
+<p align="center"><a href="https://aamirhafeez.github.io/TryGit/#gojq/4"><img src="src/badge.svg" alt="Try gojq in your browser" /></a></p>
 
-TryGit turns a command-line tool and its examples into a static playground. Readers can edit arguments, drop in a file and run the tool in their browser. Maintainers can check those same examples against their documentation before a release.
+[Open the demo](https://aamirhafeez.github.io/TryGit/#gojq/4) · [Download the offline file](https://github.com/aamirHafeez/TryGit/releases/download/v0.2.0/trygit-offline.html) · [Add your tool](#add-your-tool) · [Publish on GitHub Pages](docs/maintainers.md#publish-on-github-pages)
 
-[Run the catalog](#run-the-catalog) · [Add your tool](#add-your-tool) · [Publish on GitHub Pages](docs/maintainers.md#publish-on-github-pages) · [Performance and compatibility review](docs/review.md)
+TryGit turns a CLI and its README examples into a static playground. Follow the badge to edit arguments, drop in a file and run the command in your browser. Maintainers can run `trygit verify` in CI to catch examples whose output has changed.
 
-![TryGit running a gojq filter on three sample projects](docs/playground.png)
+**Try one edit.** This example comes from the [gojq README](tools/gojq/README.md#usage).
+
+```sh
+$ echo '[3, 1, 4, 1, 5]' | gojq -c 'map(select(. > 2))'
+[3,4,5]
+```
+
+[Change `> 2` to `> 3`](https://aamirhafeez.github.io/TryGit/#gojq/4) and press **Run**. The answer becomes `[4,5]`. **Reset** brings back the documented result. No account or local installation is required.
+
+[![TryGit running a gojq filter on three sample projects](docs/playground.png)](https://aamirhafeez.github.io/TryGit/#gojq/0)
+
+**Have a command in mind?** [Suggest one example](https://github.com/aamirHafeez/TryGit/issues/new?template=tool.yml) with public sample input and the output you expect.
 
 ## Run the catalog
 
@@ -55,10 +67,10 @@ Open [localhost:4173](http://localhost:4173) or open `dist/trygit-offline.html` 
 
 ### Install in another repository
 
-Run `npm pack` in this checkout. Install that archive from your project's directory. This example assumes the project has a Go command named `upper` and a README containing the transcript below.
+Install the CLI from the [GitHub release](https://github.com/aamirHafeez/TryGit/releases/tag/v0.2.0) with Node.js 22.13+ and npm. This example assumes the project has a Go command named `upper` and a README containing the transcript below.
 
 ```sh
-npm install --save-dev ../trygit/trygit-playground-0.2.0.tgz
+npm install --save-dev https://github.com/aamirHafeez/TryGit/releases/download/v0.2.0/trygit-playground-0.2.0.tgz
 npx trygit init --id upper --go . --readme README.md
 npx trygit verify
 npx trygit build --portable
@@ -70,7 +82,7 @@ $ echo 'hello, world' | upper
 HELLO, WORLD
 ```
 
-Use `--rust words` for a Cargo binary or `--wasm bin/upper.wasm` for a compiled command. Paths in `trygit.json` are relative to that file. The [JSON schema](trygit.schema.json) provides editor completions.
+Use `--rust words` for a Cargo binary or `--wasm bin/upper.wasm` for a compiled command. Paths in `trygit.json` are relative to that file. The [JSON schema](trygit.schema.json) provides editor completions. For a local build of the package, run `npm pack` in a TryGit checkout and install the resulting `.tgz` file instead.
 
 Publish the contents of `dist/` to a static host. From the deployed playground, choose **Share → Copy Markdown** to get a README badge pointing at the selected preset. The [maintainer guide](docs/maintainers.md) covers the GitHub Action, flags, README grammar and runtime limits.
 
@@ -84,6 +96,8 @@ Publish the contents of `dist/` to a static host. From the deployed playground, 
 | `npm run preview` | Serve the last build on [localhost:3000](http://localhost:3000) |
 
 ## Privacy and limits
+
+See the [performance and compatibility review](docs/review.md) for measurements, browser coverage and known limits.
 
 The hosted app loads the catalog and required tool assets from the host. Commands, file contents and results stay in the browser. Only the theme preference uses local storage. Review exported configs before publishing, since examples become public with the site.
 

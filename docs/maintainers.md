@@ -19,7 +19,7 @@ Go and Cargo run from the configuration directory. Install the needed toolchain 
 
 ## Configure a site
 
-Install the [local package](../README.md#install-in-another-repository). Use `npx trygit init --id words --rust words --readme README.md --input-file notes.txt` to create a config. The initializer refuses to overwrite an existing file.
+Install the [CLI package](../README.md#install-in-another-repository). Use `npx trygit init --id words --rust words --readme README.md --input-file notes.txt` to create a config. The initializer refuses to overwrite an existing file.
 
 Here is a complete config for the sample Rust command, with one example and an explicit reference result.
 
@@ -46,6 +46,8 @@ Here is a complete config for the sample Rust command, with one example and an e
 ```
 
 The root needs a non-empty `tools` array. The schema path above assumes a local npm install. Adjust the path if using a source checkout.
+
+To link back to the project that hosts the playground, add `"repository": "owner/project"` next to `tools` at the root. Use a public GitHub repository. The link appears in the hosted header on wider screens and in **Docs** on phones. Individual tools can still have their own `repo` links. Omit `repository` to leave out the site link.
 
 | Field | Meaning |
 | --- | --- |
@@ -104,14 +106,14 @@ npx trygit serve
 
 For this repository, select **Settings → Pages → Build and deployment → GitHub Actions**. Run **Publish playground** from Actions or publish a release. The [included workflow](../.github/workflows/pages.yml) verifies examples, builds the compact site and offline file, and deploys the Pages artifact in a separate job.
 
-For another repository, copy that workflow and replace the local `uses: ./` step with the steps below. Replace the owner and commit placeholders with your published TryGit repository and a reviewed revision. Omit Go setup for a precompiled module. For Rust, install a toolchain with the `wasm32-wasip1` target.
+For another repository, copy that workflow and replace the local `uses: ./` step with the steps below. The example pins the TryGit action to a [specific revision](https://github.com/aamirHafeez/TryGit/commit/d0617782419cfb2dcf58e11d5c7e8edc115a468c) so the code stays fixed until you update it. Omit Go setup for a precompiled module. For Rust, install a toolchain with the `wasm32-wasip1` target.
 
 ```yaml
 - uses: actions/setup-go@v6
   with:
     go-version: stable
     cache: false
-- uses: YOUR_OWNER/trygit@YOUR_COMMIT_SHA
+- uses: aamirHafeez/TryGit@d0617782419cfb2dcf58e11d5c7e8edc115a468c
   with:
     config: trygit.json
     output: dist

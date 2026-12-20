@@ -5,6 +5,7 @@ import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { loadCatalog, validateWasi } from '../cli/catalog.mjs'
+import { extractExamples } from '../cli/examples.mjs'
 import { runWasi } from '../src/wasi.mjs'
 import { verify } from '../cli/verify.mjs'
 
@@ -43,11 +44,22 @@ test('initialization creates a usable project and refuses to overwrite a config'
   assert.ok(files.has('bin/gojq.wasm'))
   assert.ok(!files.get('catalog.json').includes(cwd))
 })
-test('all six real gojq README examples reproduce the documented output', async () => {
+test('the TryGit badge points to the documented example and all six gojq transcripts match', async () => {
   const { tools, files } = await loadCatalog('trygit.json')
   const tool = tools[0]
   const examples = tool.examples.filter((e) => e.readme)
   assert.equal(examples.length, 6)
+  const readme = await readFile('README.md', 'utf8')
+  const badge = readme.match(/<a href="([^"]+)"><img src="src\/badge\.svg"/)
+  assert.ok(badge, 'The TryGit README needs a runnable badge')
+  const url = new URL(badge[1])
+  const preset = tool.examples.find((_, index) => url.hash === '#' + tool.id + '/' + index)
+  assert.ok(preset?.readme, 'The badge must open an upstream README example')
+  const { args, input, expected } = preset
+  assert.deepEqual(
+    extractExamples(readme, tool.command).map(({ args, input, expected }) => ({ args, input, expected })),
+    [{ args, input, expected }],
+  )
   await verify({ tools: [tool], files })
   const mismatch = { ...tool, examples: [{ ...examples[0], expected: 'incorrect' }] }
   await assert.rejects(verify({ tools: [mismatch], files }), /disagrees/)

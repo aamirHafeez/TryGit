@@ -10,11 +10,11 @@ Median of five fresh visits per build. The server shared a 10 Mbit/s limit among
 
 | User action | 0.1.0 | 0.2.0 compact | Change |
 | --- | ---: | ---: | ---: |
-| First gojq visit | 3,166,018 B | 2,368,320 B | 25.2% less |
-| First visible result | 3,457 ms | 2,958 ms | 14.4% less |
+| First gojq visit | 3,166,018 B | 2,368,526 B | 25.2% less |
+| First visible result | 3,442 ms | 2,916 ms | 15.3% less |
 | Open Prettier with JavaScript | 479,928 B | 212,703 B | 55.7% less |
 | Return to gojq, response bytes | 2,788,598 B | 0 B | 100.0% less |
-| Return to gojq, time to result | 2,858 ms | 123 ms | 95.7% less |
+| Return to gojq, time to result | 2,893 ms | 113 ms | 96.1% less |
 
 The first result includes navigation and initialization. The small time indicator inside the app measures execution after loading. Timings vary with hardware, caching and network conditions. These are local test results. The benchmark used the supplied compact site, which has a different payload from a default gzip build.
 
@@ -69,4 +69,5 @@ The independent comparison ignores terminal newline differences. The CLI's own `
 - Automated accessibility checks cover both themes, dialogs, stale results and mobile navigation. They cannot certify WCAG conformance or replace testing with assistive technology.
 - Node 22.13.1 and 24.22.3 ran the core tests and verifier. Node 22.15.0 and 24.22.3 built the compact file. The [Go](https://go.dev/blog/wasi) and [Rust](https://doc.rust-lang.org/rustc/platform-support/wasm32-wasip1.html) examples also ran from disk in all three engines.
 - The hosted project has no application backend. Loading a new tool can still require a download. Offline use requires the standalone HTML file. Managed browser policies may prevent opening local files or starting workers.
-- Browser engine tests on Linux do not cover physical iOS or Android devices, the macOS Safari application, or Windows and macOS runners. The [CI workflow](../.github/workflows/ci.yml) defines additional operating-system checks. The [Pages workflow](../.github/workflows/pages.yml) was linted locally. A live deployment was outside this review.
+- The [GitHub Actions checks](https://github.com/aamirHafeez/TryGit/actions/runs/50656062934) passed on Linux, Windows and macOS before the final documentation and repository link changes. Desktop browser tests use Linux. They do not cover physical iOS or Android devices or the macOS Safari application.
+- The [first Pages deployment](https://github.com/aamirHafeez/TryGit/actions/runs/50656061580) served all 28 reference results in Chromium, Firefox and WebKit. The [live gojq example](https://aamirhafeez.github.io/TryGit/#gojq/4) also passed an edit, run and reset check in each engine.

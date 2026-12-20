@@ -11,75 +11,75 @@
     "0.1.0": [
       {
         "firstBytes": 3166018,
-        "readyMs": 3682,
+        "readyMs": 3989,
         "prettierBytes": 479928,
         "returnBytes": 2788598,
-        "returnMs": 2858
+        "returnMs": 2977
       },
       {
         "firstBytes": 3166018,
-        "readyMs": 3513,
+        "readyMs": 3455,
         "prettierBytes": 479928,
         "returnBytes": 2788598,
-        "returnMs": 2873
+        "returnMs": 2896
       },
       {
         "firstBytes": 3166018,
-        "readyMs": 3457,
-        "prettierBytes": 479928,
-        "returnBytes": 2788598,
-        "returnMs": 2862
-      },
-      {
-        "firstBytes": 3166018,
-        "readyMs": 3447,
-        "prettierBytes": 479928,
-        "returnBytes": 2788598,
-        "returnMs": 2842
-      },
-      {
-        "firstBytes": 3166018,
-        "readyMs": 3425,
+        "readyMs": 3426,
         "prettierBytes": 479928,
         "returnBytes": 2788598,
         "returnMs": 2845
+      },
+      {
+        "firstBytes": 3166018,
+        "readyMs": 3420,
+        "prettierBytes": 479928,
+        "returnBytes": 2788598,
+        "returnMs": 2893
+      },
+      {
+        "firstBytes": 3166018,
+        "readyMs": 3442,
+        "prettierBytes": 479928,
+        "returnBytes": 2788598,
+        "returnMs": 2843
       }
     ],
     "0.2.0-compact": [
       {
-        "firstBytes": 2368320,
-        "readyMs": 2948,
+        "firstBytes": 2368526,
+        "readyMs": 2476,
         "prettierBytes": 212703,
         "returnBytes": 0,
-        "returnMs": 95
+        "returnMs": 88
       },
       {
-        "firstBytes": 2368320,
-        "readyMs": 2927,
-        "prettierBytes": 212703,
-        "returnBytes": 0,
-        "returnMs": 303
-      },
-      {
-        "firstBytes": 2368320,
-        "readyMs": 3003,
+        "firstBytes": 2368526,
+        "readyMs": 2990,
         "prettierBytes": 212703,
         "returnBytes": 0,
         "returnMs": 113
       },
       {
-        "firstBytes": 2368320,
-        "readyMs": 2991,
+        "firstBytes": 2368526,
+        "readyMs": 2916,
         "prettierBytes": 212703,
         "returnBytes": 0,
-        "returnMs": 125
+        "returnMs": 112
       },
       {
-        "firstBytes": 2368320,
-        "readyMs": 2958,
+        "firstBytes": 2368526,
+        "readyMs": 2428,
         "prettierBytes": 212703,
         "returnBytes": 0,
-        "returnMs": 123
+        "returnMs": 160
+      },
+      {
+        "firstBytes": 2368526,
+        "readyMs": 3058,
+        "prettierBytes": 212703,
+        "returnBytes": 0,
+        "returnMs": 132
       }
     ]
   }
