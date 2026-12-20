@@ -1,6 +1,6 @@
 # TryGit walkthrough
 
-[Try the example](https://aamirhafeez.github.io/TryGit/#gojq/4) · [Download the 22-second video](https://github.com/aamirHafeez/TryGit/releases/download/v0.2.0/trygit-demo.mp4) · [Social preview image](trygit-social.png)
+[Watch the video](https://aamirhafeez.github.io/TryGit/start/trygit-demo.mp4) · [Try the example](https://aamirhafeez.github.io/TryGit/start/) · [Download the 22-second video](https://github.com/aamirHafeez/TryGit/releases/download/v0.2.0/trygit-demo.mp4) · [Social preview image](trygit-social.png)
 
 The video has on-screen captions and no soundtrack. It uses the [gojq example](../tools/gojq/README.md#usage), captured browser states and the verifier output from a one-example project.
 

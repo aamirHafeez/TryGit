@@ -3,9 +3,9 @@
 <p align="center"><strong>Give the command examples in your README a Run button.</strong></p>
 <p align="center"><a href="https://aamirhafeez.github.io/TryGit/#gojq/4"><img src="src/badge.svg" alt="Try gojq in your browser" /></a></p>
 
-[Open the demo](https://aamirhafeez.github.io/TryGit/#gojq/4) · [Download the offline file](https://github.com/aamirHafeez/TryGit/releases/download/v0.2.0/trygit-offline.html) · [22-second walkthrough](https://github.com/aamirHafeez/TryGit/blob/main/media/README.md) · [Add your tool](#add-your-tool) · [Publish on GitHub Pages](docs/maintainers.md#publish-on-github-pages)
+[Try the live example](https://aamirhafeez.github.io/TryGit/start/) · [Watch 22 seconds](https://aamirhafeez.github.io/TryGit/start/trygit-demo.mp4) · [Go and Rust starters](https://aamirhafeez.github.io/TryGit/start/#starters) · [Offline download](https://github.com/aamirHafeez/TryGit/releases/download/v0.2.0/trygit-offline.html) · [Add your tool](#add-your-tool)
 
-TryGit turns a CLI and its README examples into a static playground. Follow the badge to edit arguments, drop in a file and run the command in your browser. Maintainers can run `trygit verify` in CI to catch examples whose output has changed.
+TryGit turns a CLI and its README examples into a static playground. Readers can try a command in their browser without installing it. Maintainers can [check the same examples in CI](docs/maintainers.md#add-the-check-to-ci) with `trygit verify` and catch outdated output before a release.
 
 **Try one edit.** This example comes from the [gojq README](tools/gojq/README.md#usage).
 
@@ -14,11 +14,11 @@ $ echo '[3, 1, 4, 1, 5]' | gojq -c 'map(select(. > 2))'
 [3,4,5]
 ```
 
-[Change `> 2` to `> 3`](https://aamirhafeez.github.io/TryGit/#gojq/4) and press **Run**. The answer becomes `[4,5]`. **Reset** brings back the documented result. No account or local installation is required.
+[Change `> 2` to `> 3`](https://aamirhafeez.github.io/TryGit/start/) and press **Run**. The answer becomes `[4,5]`. **Reset** brings back the documented result. No account or local installation is required.
 
 [![TryGit running a gojq filter on three sample projects](docs/playground.png)](https://aamirhafeez.github.io/TryGit/#gojq/0)
 
-**Have a command in mind?** [Suggest one example](https://github.com/aamirHafeez/TryGit/issues/new?template=tool.yml) with public sample input and the output you expect.
+**Which CLI should we try next?** [Share one README example in the pinned thread](https://github.com/aamirHafeez/TryGit/issues/1) with public sample input and the output you expect.
 
 ## Run the catalog
 
@@ -51,6 +51,21 @@ Open [localhost:5173](http://localhost:5173). Change `1000` to `2000` in the fir
 Go commands run as WebAssembly. TryGit provides a focused set of options for the JavaScript libraries. The SQLite version shown is the sql.js package version.
 
 ## Add your tool
+
+**Start with a working project.** Download the [Go starter](https://aamirhafeez.github.io/TryGit/start/trygit-go-starter.zip) or [Rust starter](https://aamirhafeez.github.io/TryGit/start/trygit-rust-starter.zip). Each ZIP includes a small CLI, two README examples and a [GitHub Pages workflow](docs/maintainers.md#publish-on-github-pages) you can run manually. [Check the SHA-256 digests](https://aamirhafeez.github.io/TryGit/start/SHA256SUMS.txt).
+
+Extract the archive and open its folder. Use Node 24 with Go 1.22+ or Rust with the `wasm32-wasip1` target.
+
+```sh
+npm ci
+npm run verify
+npm run build
+npm run preview
+```
+
+Open [localhost:4173](http://localhost:4173). To see the check fail, edit one expected output line in the starter README and run `npm run verify` again. Restore the result when you finish.
+
+### Bring an existing command
 
 For an existing **WASI Preview 1** command, choose **Add tool** and select a trusted `.wasm` file. Optionally select its README or name a virtual input file. Local commands wait for you to press **Run**. Choose **Export config** to save a `trygit.json` next to your module.
 
