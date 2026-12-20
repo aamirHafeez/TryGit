@@ -54,4 +54,6 @@ gh release create "v$(node -p 'require("./package.json").version')" --draft --ta
 gh workflow run prepare-draft.yml --ref main
 ```
 
-The manual [download workflow](.github/workflows/prepare-draft.yml) builds and verifies the site with read-only permissions. A separate job checks the draft and attaches the files. It leaves the draft unpublished and refuses to replace existing downloads. Review the notes, compare the checksums and test a clean installation before publishing. Publication starts the [Pages workflow](.github/workflows/pages.yml).
+The manual [download workflow](.github/workflows/prepare-draft.yml) builds and verifies the site with read-only permissions. A separate job checks the draft and attaches the files. It leaves the draft unpublished and refuses to replace existing downloads. Review the notes, compare the checksums and test a clean installation before publishing.
+
+To deploy the same revision, confirm `main` still points to that commit and run `gh workflow run pages.yml --ref main`. The [Pages workflow](.github/workflows/pages.yml) runs from the branch allowed by the deployment environment. See the [Pages guide](docs/maintainers.md#publish-on-github-pages) for setup instructions.

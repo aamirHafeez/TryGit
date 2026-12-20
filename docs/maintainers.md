@@ -104,7 +104,9 @@ npx trygit serve
 
 ## Publish on GitHub Pages
 
-For this repository, select **Settings → Pages → Build and deployment → GitHub Actions**. Run **Publish playground** from Actions or publish a release. The [included workflow](../.github/workflows/pages.yml) verifies examples, builds the compact site and offline file, and deploys the Pages artifact in a separate job.
+Select **Settings → Pages → Build and deployment → GitHub Actions**. After CI passes, open **Actions → Publish playground → Run workflow** and select the branch allowed by the `github-pages` environment. For this repository, select `main`. The [included workflow](../.github/workflows/pages.yml) verifies examples, builds the compact site and offline file, and deploys the Pages artifact in a separate job.
+
+The equivalent command for this repository is `gh workflow run pages.yml --ref main`. Publishing a release and deploying Pages are separate steps. A release event runs from a tag, which a branch-only Pages environment will reject. If you copied the workflow from the v0.2.0 archive, use the current workflow above to keep the branch protection in place.
 
 For another repository, copy that workflow and replace the local `uses: ./` step with the steps below. The example pins the TryGit action to a [specific revision](https://github.com/aamirHafeez/TryGit/commit/d0617782419cfb2dcf58e11d5c7e8edc115a468c) so the code stays fixed until you update it. Omit Go setup for a precompiled module. For Rust, install a toolchain with the `wasm32-wasip1` target.
 
