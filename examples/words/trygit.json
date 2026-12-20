@@ -1,0 +1,14 @@
+{
+  "$schema": "../../trygit.schema.json",
+  "tools": [
+    {
+      "id": "words",
+      "description": "Count words in a text file or standard input.",
+      "cargoBin": "words",
+      "inputFile": "notes.txt",
+      "readme": "README.md",
+      "heading": "Usage",
+      "readmeExamples": [{ "title": "Count words from stdin" }, { "title": "Read a named file" }]
+    }
+  ]
+}

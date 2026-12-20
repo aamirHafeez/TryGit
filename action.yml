@@ -1,0 +1,45 @@
+name: TryGit playground
+description: Build a static browser playground from a trusted TryGit configuration.
+inputs:
+  config:
+    description: Configuration path relative to your repository root
+    default: trygit.json
+  output:
+    description: Output directory relative to your repository root
+    default: dist
+  verify:
+    description: Run every trusted preset and compare any documented output
+    default: 'false'
+  portable:
+    description: Include a standalone trygit-offline.html for use without a server
+    default: 'false'
+  compact:
+    description: Use Zstandard compression for large WASI command files
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 24
+    - name: Install TryGit
+      shell: bash
+      run: npm ci --omit=dev --prefix "$GITHUB_ACTION_PATH" --no-audit --no-fund
+    - name: Verify examples
+      if: inputs.verify == 'true'
+      shell: bash
+      env:
+        CONFIG_PATH: ${{ inputs.config }}
+      run: node "$GITHUB_ACTION_PATH/cli/trygit.mjs" verify --config "$CONFIG_PATH"
+    - name: Generate playground
+      shell: bash
+      env:
+        CONFIG_PATH: ${{ inputs.config }}
+        OUTPUT_DIR: ${{ inputs.output }}
+        PORTABLE: ${{ inputs.portable }}
+        COMPACT: ${{ inputs.compact }}
+      run: |
+        options=(--config "$CONFIG_PATH" --out "$OUTPUT_DIR")
+        if [[ "$PORTABLE" == true ]]; then options+=(--portable); fi
+        if [[ "$COMPACT" == true ]]; then options+=(--compact); fi
+        node "$GITHUB_ACTION_PATH/cli/trygit.mjs" build "${options[@]}"

@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TryGit playground",
+  "type": "object",
+  "required": ["tools"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "tools": {
+      "description": "Commands in sidebar order. Keep IDs and example order stable for shared links.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/tool" }
+    }
+  },
+  "$defs": {
+    "language": {
+      "enum": ["text", "json", "js", "ts", "sql", "markdown", "html", "go", "yaml", "css", "csv", "rust"]
+    },
+    "label": { "type": "string", "pattern": "\\S" },
+    "filename": { "type": "string", "pattern": "^(?!\\.{1,2}$)[a-zA-Z0-9_.-]{1,128}$" },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,49}$",
+          "description": "Unique URL slug for this command."
+        },
+        "name": { "$ref": "#/$defs/label", "description": "Display name. Defaults to the ID." },
+        "command": {
+          "$ref": "#/$defs/filename",
+          "description": "Command token to match when extracting examples. Defaults to the ID."
+        },
+        "description": { "type": "string" },
+        "version": { "type": "string", "description": "Version number without a leading v." },
+        "repo": {
+          "type": "string",
+          "pattern": "^[\\w-]+/(?!\\.{1,2}$)[\\w.-]+$",
+          "examples": ["owner/project"]
+        },
+        "runtime": { "enum": ["wasi", "prettier", "sqljs", "marked", "terser", "yaml"], "default": "wasi" },
+        "wasm": {
+          "$ref": "#/$defs/label",
+          "description": "Path to a WASI Preview 1 command, relative to this config."
+        },
+        "goPackage": {
+          "type": "string",
+          "pattern": "^(?:\\.|\\./(?!.*(?:^|/)\\.\\.(?:/|$))(?!\\.\\.(?:/|$))[\\w./-]+)$",
+          "description": "A local Go main package.",
+          "examples": [".", "./cmd/demo"]
+        },
+        "cargoBin": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_][\\w-]*$",
+          "description": "Cargo binary target. Requires Cargo.lock and wasm32-wasip1."
+        },
+        "inputFile": {
+          "$ref": "#/$defs/filename",
+          "description": "Optional read-only copy of stdin in the guest directory. Include its name in args."
+        },
+        "inputLang": { "$ref": "#/$defs/language" },
+        "outputLang": { "$ref": "#/$defs/language" },
+        "examples": { "type": "array", "items": { "$ref": "#/$defs/example" } },
+        "readme": {
+          "$ref": "#/$defs/label",
+          "description": "Read shell examples from this Markdown file after explicit examples."
+        },
+        "heading": { "type": "string", "description": "Optional section name, without heading marks." },
+        "readmeExamples": {
+          "type": "array",
+          "description": "Override metadata in transcript order.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "title": { "$ref": "#/$defs/label" },
+              "inputLang": { "$ref": "#/$defs/language" },
+              "outputLang": { "$ref": "#/$defs/language" }
+            }
+          }
+        }
+      },
+      "dependentRequired": { "heading": ["readme"], "readmeExamples": ["readme"] },
+      "if": { "required": ["runtime"], "properties": { "runtime": { "not": { "const": "wasi" } } } },
+      "then": {
+        "not": {
+          "anyOf": [
+            { "required": ["wasm"] },
+            { "required": ["goPackage"] },
+            { "required": ["cargoBin"] },
+            { "required": ["inputFile"] }
+          ]
+        }
+      },
+      "else": {
+        "oneOf": [{ "required": ["wasm"] }, { "required": ["goPackage"] }, { "required": ["cargoBin"] }]
+      }
+    },
+    "example": {
+      "type": "object",
+      "required": ["title", "args", "input"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "$ref": "#/$defs/label" },
+        "args": {
+          "type": "string",
+          "pattern": "^[^\\r\\n\\u0000]*$",
+          "description": "Literal arguments only. Omit the command name."
+        },
+        "input": { "type": "string", "description": "UTF-8 text up to 1 MiB." },
+        "expected": { "type": "string", "description": "If provided, verify stdout against this reference." },
+        "inputLang": { "$ref": "#/$defs/language" },
+        "outputLang": { "$ref": "#/$defs/language" },
+        "readme": {
+          "type": "boolean",
+          "description": "Identifies a transcript exported from the local browser importer."
+        }
+      }
+    }
+  }
+}

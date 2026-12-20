@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.wasm binary
+*.png binary
+*.woff2 binary
+# These notices include original upstream formatting and mixed line endings.
+public/worker-notices.txt -text -whitespace linguist-generated=true
+public/go-notices.txt linguist-generated=true

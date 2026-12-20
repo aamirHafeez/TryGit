@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="146" height="26" viewBox="0 0 146 26" role="img" aria-label="Try in browser with TryGit">
+<rect width="146" height="26" rx="5" fill="#315cf6"/>
+<path d="M10 7v12l10-6Z" fill="#fff"/>
+<text fill="#fff" font-family="Verdana, sans-serif" font-size="13" font-weight="600" x="27" y="18">Try in browser</text>
+</svg>

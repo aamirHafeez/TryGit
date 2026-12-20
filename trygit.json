@@ -1,0 +1,242 @@
+{
+  "$schema": "./trygit.schema.json",
+  "tools": [
+    {
+      "id": "gojq",
+      "version": "0.12.21",
+      "repo": "itchyny/gojq",
+      "description": "Query, filter, and transform JSON with jq expressions.",
+      "inputLang": "json",
+      "outputLang": "json",
+      "wasm": "tools/gojq.wasm",
+      "examples": [
+        {
+          "title": "Filter by stars",
+          "args": "'map(select(.stars > 1000))'",
+          "input": "[\n  {\n    \"name\": \"ember\",\n    \"language\": \"JavaScript\",\n    \"stars\": 842\n  },\n  {\n    \"name\": \"atlas\",\n    \"language\": \"Go\",\n    \"stars\": 2410\n  },\n  {\n    \"name\": \"nova\",\n    \"language\": \"Rust\",\n    \"stars\": 1650\n  }\n]"
+        },
+        {
+          "title": "Rank projects by stars",
+          "args": "'sort_by(.stars) | reverse | map(.name)'",
+          "input": "[\n  {\n    \"name\": \"ember\",\n    \"language\": \"JavaScript\",\n    \"stars\": 842\n  },\n  {\n    \"name\": \"atlas\",\n    \"language\": \"Go\",\n    \"stars\": 2410\n  },\n  {\n    \"name\": \"nova\",\n    \"language\": \"Rust\",\n    \"stars\": 1650\n  }\n]"
+        },
+        {
+          "title": "Extract project names",
+          "args": "-r '.[].name'",
+          "input": "[\n  {\n    \"name\": \"ember\",\n    \"language\": \"JavaScript\",\n    \"stars\": 842\n  },\n  {\n    \"name\": \"atlas\",\n    \"language\": \"Go\",\n    \"stars\": 2410\n  },\n  {\n    \"name\": \"nova\",\n    \"language\": \"Rust\",\n    \"stars\": 1650\n  }\n]",
+          "outputLang": "text"
+        },
+        {
+          "title": "Group by language",
+          "args": "'group_by(.language) | map({language: .[0].language, total: length})'",
+          "input": "[\n  {\n    \"name\": \"ember\",\n    \"language\": \"JavaScript\",\n    \"stars\": 842\n  },\n  {\n    \"name\": \"atlas\",\n    \"language\": \"Go\",\n    \"stars\": 2410\n  },\n  {\n    \"name\": \"nova\",\n    \"language\": \"Rust\",\n    \"stars\": 1650\n  }\n]"
+        }
+      ],
+      "readme": "tools/gojq/README.md",
+      "heading": "Usage",
+      "readmeExamples": [
+        {
+          "title": "Filter numbers"
+        },
+        {
+          "title": "Update object fields"
+        },
+        {
+          "title": "Interpolate strings",
+          "outputLang": "text"
+        },
+        {
+          "title": "Large integers"
+        },
+        {
+          "title": "Recursive factorial"
+        },
+        {
+          "title": "Transform YAML",
+          "inputLang": "yaml",
+          "outputLang": "yaml"
+        }
+      ]
+    },
+    {
+      "id": "prettier",
+      "name": "Prettier",
+      "version": "3.10.3",
+      "command": "prettier",
+      "runtime": "prettier",
+      "repo": "prettier/prettier",
+      "description": "Format JavaScript, TypeScript, JSON, HTML, CSS, YAML, or Markdown.",
+      "inputLang": "js",
+      "outputLang": "js",
+      "examples": [
+        {
+          "title": "Format JavaScript",
+          "args": "--parser babel --single-quote",
+          "input": "const users=[{name:\"Ana\",active:true},{name:\"Sam\",active:false}]\nfunction activeNames(users){return users.filter(u=>u.active).map(u=>u.name)}\nconsole.log(activeNames(users))"
+        },
+        {
+          "title": "Format TypeScript",
+          "args": "--parser typescript --no-semi",
+          "input": "type Item={id:number; label:string}\nexport const labels=(items:Item[])=>items.map(item=>item.label)",
+          "inputLang": "ts",
+          "outputLang": "ts"
+        },
+        {
+          "title": "Format JSON",
+          "args": "--parser json",
+          "input": "[{\"name\":\"ember\",\"language\":\"JavaScript\",\"stars\":842},{\"name\":\"atlas\",\"language\":\"Go\",\"stars\":2410},{\"name\":\"nova\",\"language\":\"Rust\",\"stars\":1650}]",
+          "inputLang": "json",
+          "outputLang": "json"
+        },
+        {
+          "title": "Format HTML",
+          "args": "--parser html",
+          "input": "<main><header><h1>TryGit</h1></header><section><p>Run it here.</p></section></main>",
+          "inputLang": "html",
+          "outputLang": "html"
+        },
+        {
+          "title": "Format CSS",
+          "args": "--parser css",
+          "input": "body{padding:0;color:#222} .card{display:grid;gap:1rem}",
+          "inputLang": "css",
+          "outputLang": "css"
+        },
+        {
+          "title": "Format YAML",
+          "args": "--parser yaml",
+          "input": "name: TryGit\nlanguages: [ Go,Rust, JavaScript ]\nbuild: { offline: true, pages: true }",
+          "inputLang": "yaml",
+          "outputLang": "yaml"
+        },
+        {
+          "title": "Format Markdown",
+          "args": "--parser markdown",
+          "input": "# Release notes\n\n* Faster loads\n* Offline mode\n\n|Tool|Runtime|\n|---|---|\n|gojq|WASI|\n|Prettier|JavaScript|\n\n```js\nconst site={offline:true}\n```",
+          "inputLang": "markdown",
+          "outputLang": "markdown"
+        }
+      ]
+    },
+    {
+      "id": "sqljs",
+      "name": "SQLite",
+      "command": "sql.js",
+      "runtime": "sqljs",
+      "version": "1.17.0",
+      "repo": "sql-js/sql.js",
+      "description": "Run SQL against a fresh, in-memory SQLite database with sql.js.",
+      "inputLang": "sql",
+      "outputLang": "json",
+      "examples": [
+        {
+          "title": "Rank products",
+          "args": "--json",
+          "input": "CREATE TABLE products (\n  name TEXT,\n  price INTEGER\n);\n\nINSERT INTO products VALUES\n  ('Backpack', 65),\n  ('Compass', 22),\n  ('Tent', 149);\n\nSELECT * FROM products\nWHERE price > 30\nORDER BY price DESC;"
+        },
+        {
+          "title": "Generate a sequence",
+          "args": "--csv",
+          "input": "WITH RECURSIVE seq(n) AS (\n  SELECT 1\n  UNION ALL\n  SELECT n + 1 FROM seq WHERE n < 8\n)\nSELECT n, n * n AS square FROM seq;",
+          "outputLang": "csv"
+        },
+        {
+          "title": "Preserve 64-bit IDs",
+          "args": "--json",
+          "input": "SELECT 9007199254740993 AS id,\n       'Málaga' AS city;",
+          "expected": "[\n  {\n    \"id\": \"9007199254740993\",\n    \"city\": \"Málaga\"\n  }\n]"
+        }
+      ]
+    },
+    {
+      "id": "gofmt",
+      "version": "1.27.5",
+      "repo": "golang/go",
+      "description": "Format Go source code with the official Go formatter.",
+      "inputLang": "go",
+      "outputLang": "go",
+      "wasm": "tools/gofmt.wasm",
+      "examples": [
+        {
+          "title": "Format a function",
+          "args": "",
+          "input": "package main\n\nimport \"fmt\"\n\nfunc main(){names:=[]string{\"Sky\",\"River\",\"Moon\"}\nfor _,name:=range names{fmt.Println(\"Hello,\",name)}}"
+        },
+        {
+          "title": "Simplify a slice",
+          "args": "-s",
+          "input": "package sample\nfunc tail(items []int) []int {return items[1:len(items)]}"
+        }
+      ]
+    },
+    {
+      "id": "marked",
+      "name": "Marked",
+      "runtime": "marked",
+      "version": "18.4.2",
+      "repo": "markedjs/marked",
+      "description": "Convert Markdown to HTML with GitHub-flavored syntax.",
+      "inputLang": "markdown",
+      "outputLang": "html",
+      "examples": [
+        {
+          "title": "Markdown basics",
+          "args": "--gfm",
+          "input": "# Hello, TryGit\n\nRun **open-source tools** in your browser.\n\n- No installation\n- No account\n- Local execution\n\n[Visit GitHub](https://github.com)"
+        },
+        {
+          "title": "Render a table",
+          "args": "--gfm",
+          "input": "| Name | Price |\n|---|---:|\n| Tent | $149 |\n| Compass | $22 |"
+        }
+      ]
+    },
+    {
+      "id": "yaml",
+      "name": "js-yaml",
+      "command": "js-yaml",
+      "version": "5.6.1",
+      "repo": "nodeca/js-yaml",
+      "runtime": "yaml",
+      "description": "Convert YAML configuration to JSON and back again.",
+      "inputLang": "yaml",
+      "outputLang": "json",
+      "examples": [
+        {
+          "title": "YAML to JSON",
+          "args": "--to-json",
+          "input": "name: trygit\nversion: 1\nfeatures:\n  - local\n  - fast\nsettings:\n  debug: false\n  port: 3000"
+        },
+        {
+          "title": "JSON to YAML",
+          "args": "--to-yaml",
+          "input": "[\n  {\n    \"name\": \"ember\",\n    \"language\": \"JavaScript\",\n    \"stars\": 842\n  },\n  {\n    \"name\": \"atlas\",\n    \"language\": \"Go\",\n    \"stars\": 2410\n  },\n  {\n    \"name\": \"nova\",\n    \"language\": \"Rust\",\n    \"stars\": 1650\n  }\n]",
+          "inputLang": "json",
+          "outputLang": "yaml"
+        }
+      ]
+    },
+    {
+      "id": "terser",
+      "name": "Terser",
+      "version": "5.51.4",
+      "runtime": "terser",
+      "repo": "terser/terser",
+      "description": "Compress JavaScript and shorten local variable names.",
+      "inputLang": "js",
+      "outputLang": "js",
+      "examples": [
+        {
+          "title": "Minify JavaScript",
+          "args": "--compress --mangle",
+          "input": "function calculateTotal(items) {\n  const sum = items.reduce((total, item) => {\n    return total + item.price;\n  }, 0);\n  return sum;\n}"
+        },
+        {
+          "title": "Beautify JavaScript",
+          "args": "--beautify",
+          "input": "function sum(a,b){return a+b}console.log(sum(2,3));"
+        }
+      ]
+    }
+  ]
+}

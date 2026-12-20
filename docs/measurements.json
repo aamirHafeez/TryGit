@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-20",
+  "platform": "Linux x86_64",
+  "browser": "Playwright Chromium 161.0.8219.4",
+  "node": "24.22.3",
+  "mbps": 10,
+  "responseDelayMs": 80,
+  "trials": 5,
+  "cacheControl": "no-store",
+  "measures": {
+    "0.1.0": [
+      {
+        "firstBytes": 3166018,
+        "readyMs": 3682,
+        "prettierBytes": 479928,
+        "returnBytes": 2788598,
+        "returnMs": 2858
+      },
+      {
+        "firstBytes": 3166018,
+        "readyMs": 3513,
+        "prettierBytes": 479928,
+        "returnBytes": 2788598,
+        "returnMs": 2873
+      },
+      {
+        "firstBytes": 3166018,
+        "readyMs": 3457,
+        "prettierBytes": 479928,
+        "returnBytes": 2788598,
+        "returnMs": 2862
+      },
+      {
+        "firstBytes": 3166018,
+        "readyMs": 3447,
+        "prettierBytes": 479928,
+        "returnBytes": 2788598,
+        "returnMs": 2842
+      },
+      {
+        "firstBytes": 3166018,
+        "readyMs": 3425,
+        "prettierBytes": 479928,
+        "returnBytes": 2788598,
+        "returnMs": 2845
+      }
+    ],
+    "0.2.0-compact": [
+      {
+        "firstBytes": 2368320,
+        "readyMs": 2948,
+        "prettierBytes": 212703,
+        "returnBytes": 0,
+        "returnMs": 95
+      },
+      {
+        "firstBytes": 2368320,
+        "readyMs": 2927,
+        "prettierBytes": 212703,
+        "returnBytes": 0,
+        "returnMs": 303
+      },
+      {
+        "firstBytes": 2368320,
+        "readyMs": 3003,
+        "prettierBytes": 212703,
+        "returnBytes": 0,
+        "returnMs": 113
+      },
+      {
+        "firstBytes": 2368320,
+        "readyMs": 2991,
+        "prettierBytes": 212703,
+        "returnBytes": 0,
+        "returnMs": 125
+      },
+      {
+        "firstBytes": 2368320,
+        "readyMs": 2958,
+        "prettierBytes": 212703,
+        "returnBytes": 0,
+        "returnMs": 123
+      }
+    ]
+  }
+}

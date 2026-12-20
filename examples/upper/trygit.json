@@ -1,0 +1,12 @@
+{
+  "$schema": "../../trygit.schema.json",
+  "tools": [
+    {
+      "id": "upper",
+      "description": "Convert text to uppercase.",
+      "goPackage": ".",
+      "readme": "README.md",
+      "heading": "Usage"
+    }
+  ]
+}

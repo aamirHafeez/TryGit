@@ -1,0 +1,44 @@
+{
+  "gojq": [
+    "[\n  {\n    \"language\": \"Go\",\n    \"name\": \"atlas\",\n    \"stars\": 2410\n  },\n  {\n    \"language\": \"Rust\",\n    \"name\": \"nova\",\n    \"stars\": 1650\n  }\n]",
+    "[\n  \"atlas\",\n  \"nova\",\n  \"ember\"\n]",
+    "ember\natlas\nnova",
+    "[\n  {\n    \"language\": \"Go\",\n    \"total\": 1\n  },\n  {\n    \"language\": \"JavaScript\",\n    \"total\": 1\n  },\n  {\n    \"language\": \"Rust\",\n    \"total\": 1\n  }\n]",
+    "[3,4,5]",
+    "{\"a\":2,\"b\":4}",
+    "gojq: jq, go",
+    "4722366482869645213695\n4722366482869645213697",
+    "30414093201713378043612608166064768844377641568960512000000000000",
+    "gojq:\n  - jq\n  - go"
+  ],
+  "prettier": [
+    "const users = [\n  { name: 'Ana', active: true },\n  { name: 'Sam', active: false },\n];\nfunction activeNames(users) {\n  return users.filter((u) => u.active).map((u) => u.name);\n}\nconsole.log(activeNames(users));",
+    "type Item = { id: number; label: string }\nexport const labels = (items: Item[]) => items.map((item) => item.label)",
+    "[\n  { \"name\": \"ember\", \"language\": \"JavaScript\", \"stars\": 842 },\n  { \"name\": \"atlas\", \"language\": \"Go\", \"stars\": 2410 },\n  { \"name\": \"nova\", \"language\": \"Rust\", \"stars\": 1650 }\n]",
+    "<main>\n  <header><h1>TryGit</h1></header>\n  <section><p>Run it here.</p></section>\n</main>",
+    "body {\n  padding: 0;\n  color: #222;\n}\n.card {\n  display: grid;\n  gap: 1rem;\n}",
+    "name: TryGit\nlanguages: [Go, Rust, JavaScript]\nbuild: { offline: true, pages: true }",
+    "# Release notes\n\n- Faster loads\n- Offline mode\n\n| Tool     | Runtime    |\n| -------- | ---------- |\n| gojq     | WASI       |\n| Prettier | JavaScript |\n\n```js\nconst site = { offline: true };\n```"
+  ],
+  "sqljs": [
+    "[\n  {\n    \"name\": \"Tent\",\n    \"price\": 149\n  },\n  {\n    \"name\": \"Backpack\",\n    \"price\": 65\n  }\n]",
+    "n,square\n1,1\n2,4\n3,9\n4,16\n5,25\n6,36\n7,49\n8,64",
+    "[\n  {\n    \"id\": \"9007199254740993\",\n    \"city\": \"Málaga\"\n  }\n]"
+  ],
+  "gofmt": [
+    "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tnames := []string{\"Sky\", \"River\", \"Moon\"}\n\tfor _, name := range names {\n\t\tfmt.Println(\"Hello,\", name)\n\t}\n}",
+    "package sample\n\nfunc tail(items []int) []int { return items[1:] }"
+  ],
+  "marked": [
+    "<h1>Hello, TryGit</h1>\n<p>Run <strong>open-source tools</strong> in your browser.</p>\n<ul>\n<li>No installation</li>\n<li>No account</li>\n<li>Local execution</li>\n</ul>\n<p><a href=\"https://github.com\">Visit GitHub</a></p>",
+    "<table>\n<thead>\n<tr>\n<th>Name</th>\n<th align=\"right\">Price</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Tent</td>\n<td align=\"right\">$149</td>\n</tr>\n<tr>\n<td>Compass</td>\n<td align=\"right\">$22</td>\n</tr>\n</tbody></table>"
+  ],
+  "yaml": [
+    "{\n  \"name\": \"trygit\",\n  \"version\": 1,\n  \"features\": [\n    \"local\",\n    \"fast\"\n  ],\n  \"settings\": {\n    \"debug\": false,\n    \"port\": 3000\n  }\n}",
+    "- name: ember\n  language: JavaScript\n  stars: 842\n- name: atlas\n  language: Go\n  stars: 2410\n- name: nova\n  language: Rust\n  stars: 1650"
+  ],
+  "terser": [
+    "function calculateTotal(c){return c.reduce((c,e)=>c+e.price,0)}",
+    "function sum(a, b) {\n    return a + b;\n}\n\nconsole.log(sum(2, 3));"
+  ]
+}
