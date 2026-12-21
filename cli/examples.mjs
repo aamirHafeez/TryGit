@@ -1,3 +1,5 @@
+import { checkInput, validFilename } from '../src/limits.mjs'
+
 // Parse a small, literal subset of shell syntax. Never invoke a shell.
 export function argumentsOf(line) {
   if (typeof line !== 'string' || line.includes('\0')) throw Error('Expected plain text arguments.')
@@ -59,81 +61,146 @@ function decodeFormat(format, value) {
   return (value === undefined) === !used ? out : undefined
 }
 
-// Only parse literal input producers. Quoted jq expressions can themselves contain
-// pipes. The remainder of the line stays intact for the editable command field.
-function readCommand(line, name) {
-  let command = line,
-    input = ''
-  const prefix = line.match(
-    /^(echo|printf)\s+(?:-n\s+)?(?:'[^']*'|"(?:\\.|[^"\\])*")(?:\s+(?:'[^']*'|"(?:\\.|[^"\\])*"))?\s*\|\s*/,
-  )
-  if (prefix) {
-    const [verb, arg, value] = argumentsOf(prefix[0].slice(0, prefix[0].lastIndexOf('|')))
-    if (verb === 'printf') {
-      input = decodeFormat(arg, value)
-      if (input === undefined) return
-    } else if (arg === '-n' && value !== undefined) {
-      input = value
-    } else {
-      if (arg.startsWith('-') || value !== undefined) return
-      input = arg + '\n'
-    }
-    command = command.slice(prefix[0].length)
+// Retain the arguments as written, but only split at unquoted shell operators.
+// This lets us report both sides of an unsupported pipeline without treating
+// "tool" inside a quoted jq expression, input string or comment as a command.
+function splitCommand(line) {
+  const parts = [],
+    operators = []
+  let start = 0,
+    quote = '',
+    inWord = false
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i]
+    if (c === '\\' && quote !== "'") {
+      i++
+      inWord = true
+    } else if (c === quote) quote = ''
+    else if (!quote && (c === "'" || c === '"')) {
+      quote = c
+      inWord = true
+    } else if (!quote && c === '#' && !inWord) {
+      line = line.slice(0, i)
+      break
+    } else if (!quote && /[|;&]/.test(c)) {
+      parts.push(line.slice(start, i).trim())
+      if (line[i + 1] === c && c !== ';') {
+        i++
+        operators.push(c + c)
+      } else operators.push(c)
+      start = i + 1
+      inWord = false
+    } else if (!quote) inWord = !/\s/.test(c)
   }
-  const token = command.match(/^\S+/)?.[0]
-  if (token !== name && token !== './' + name) return
-  const args = command.slice(token.length).trim()
-  argumentsOf(args)
-  return { args, input }
+  parts.push(line.slice(start).trim())
+  return { parts, operators }
 }
 
-function parseBlock(lines, name, results, allowBare) {
+const producerHint = 'Use echo or printf with a quoted literal as the only input pipe.'
+function readInput(source) {
+  if (
+    !/^(?:echo\s+(?:-n\s+)?|printf\s+)(?:'[^']*'|"(?:\\.|[^"\\])*")(?:\s+(?:'[^']*'|"(?:\\.|[^"\\])*"))?$/.test(
+      source,
+    )
+  )
+    throw Error(producerHint)
+  const [verb, arg, value] = argumentsOf(source)
+  if (verb === 'printf') {
+    const input = decodeFormat(arg, value)
+    if (input === undefined)
+      throw Error('Use a literal printf format with at most one %s and a quoted value.')
+    return input
+  }
+  if (arg === '-n' && value !== undefined) return value
+  if (arg.startsWith('-') || value !== undefined) throw Error(producerHint)
+  return arg + '\n'
+}
+
+function continued(line) {
+  let i = line.length
+  while (i && line[i - 1] === '\\') i--
+  return (line.length - i) % 2 === 1
+}
+
+function parseBlock(lines, firstLine, filter, report, allowBare, closed) {
   const transcript = lines.some((line) => /^\s*\$\s+/.test(line))
   if (!transcript && !allowBare) return
   let current
   for (let i = 0; i < lines.length; i++) {
-    const prompt = lines[i].match(/^\s*\$\s+(.+)$/)
+    const prompt = lines[i].match(/^\s*\$\s+(.*)$/)
     if (transcript && !prompt) {
-      if (current) current.expected += lines[i] + '\n'
+      if (current) current.output.push(lines[i])
       continue
     }
     let line = (prompt?.[1] ?? lines[i]).trim()
+    const number = firstLine + i
     current = undefined
     if (!line || line.startsWith('#')) continue
-    while (/(?:^|[^\\])(?:\\\\)*\\$/.test(line) && i + 1 < lines.length && !/^\s*\$\s+/.test(lines[i + 1])) {
-      line = line.slice(0, -1) + lines[++i].replace(/^\s*(?:>\s+)?/, '')
+    while (continued(line) && i + 1 < lines.length && !/^\s*\$\s+/.test(lines[i + 1])) {
+      const next = lines[++i].replace(/^\s*>\s+/, '')
+      const before = line.slice(0, -1)
+      line = before + (/\s$/.test(before) ? next.trimStart() : next)
     }
+    const { parts, operators } = splitCommand(line)
+    const tokens = parts.map((part) => part.match(/^(?:\.\/)?([\w.-]{1,128})(?=\s|[<>]|$)/)?.[1])
+    const producer = operators[0] === '|' && /^(echo|printf)$/.test(tokens[0])
+    const names = new Set(
+      tokens.filter(
+        (name, index) => (!producer || index > 0) && validFilename(name) && (!filter || name === filter),
+      ),
+    )
+    if (!names.size) continue
     try {
-      const info = readCommand(line, name)
-      if (!info) continue
-      current = { title: 'README example ' + (results.length + 1), ...info, expected: '' }
-      results.push(current)
-    } catch {
-      // Skip malformed lines and unsupported shell operators. No command runs here.
+      if (!closed) throw Error('Close the shell code fence.')
+      if (operators.length && (!producer || operators.length !== 1)) {
+        throw Error(
+          operators.length === 1 && operators[0] === '|'
+            ? producerHint
+            : 'Use one command without chains or extra pipes.',
+        )
+      }
+      const command = tokens.at(-1)
+      const input = producer ? readInput(parts[0]) : ''
+      const args = parts.at(-1).replace(/^\S+/, '').trim()
+      if (/^(?:\.\/)?[\w.-]+[<>]/.test(parts.at(-1)))
+        throw Error('Redirection is unsupported. Use a literal input pipe.')
+      argumentsOf(args)
+      checkInput(input, args)
+      current = { command, line: number, outputLine: firstLine + i + 1, args, input, output: [] }
+      report.examples.push(current)
+    } catch (error) {
+      for (const command of names) report.skipped.push({ command, line: number, reason: error.message })
     }
   }
 }
 
-export function extractExamples(markdown, name, heading = '') {
-  const results = []
+// Source locations belong to diagnostics, never to the generated catalog.
+// An omitted command discovers candidates. Only a matching runtime can verify one.
+export function scanReadme(markdown, command = '', heading = '') {
+  const report = { examples: [], skipped: [] }
   let inSection = !heading,
     level = 0,
     fence = '',
     indent = 0,
     language = '',
+    lines = [],
+    firstLine = 0
+  function finish(closed) {
+    if (inSection && /^(sh|shell|bash|console|zsh|terminal|shell-session)?$/i.test(language)) {
+      parseBlock(lines, firstLine, command, report, /^(sh|shell|bash|zsh)$/i.test(language), closed)
+    }
+    fence = ''
     lines = []
-  for (const line of markdown
+  }
+  const source = markdown
     .replace(/^\uFEFF/, '')
     .replace(/\r\n?/g, '\n')
-    .split('\n')) {
+    .split('\n')
+  for (const [index, line] of source.entries()) {
     if (fence) {
       const close = line.trim()
       if (close.length >= fence.length && close[0] === fence[0] && /^(?:`+|~+)$/.test(close)) {
-        if (inSection && /^(sh|shell|bash|console|zsh|terminal|shell-session)?$/i.test(language)) {
-          parseBlock(lines, name, results, /^(sh|shell|bash|zsh)$/i.test(language))
-        }
-        fence = ''
-        lines = []
+        finish(true)
       } else if (inSection) {
         lines.push(line.slice(Math.min(indent, line.match(/^\s*/)[0].length)))
       }
@@ -149,10 +216,23 @@ export function extractExamples(markdown, name, heading = '') {
       indent = start[1].length
       fence = start[2]
       language = start[3]
+      firstLine = index + 2
     }
   }
-  return results.map(({ expected, ...example }) => {
-    const text = expected.replace(/\n+$/, '')
-    return text ? { ...example, expected: text } : example
+  if (fence) finish(false)
+  const counts = new Map()
+  const examples = report.examples.map(({ command, line, outputLine, output, args, input }) => {
+    const count = (counts.get(command) ?? 0) + 1
+    counts.set(command, count)
+    const example = { title: 'README example ' + count, args, input }
+    while (output.at(-1) === '') output.pop()
+    const expected = output.join('\n')
+    if (expected) example.expected = expected
+    return { command, line, outputLine, example }
   })
+  return { examples, skipped: report.skipped }
+}
+
+export function extractExamples(markdown, name, heading = '') {
+  return scanReadme(markdown, name, heading).examples.map(({ example }) => example)
 }

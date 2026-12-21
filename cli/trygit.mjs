@@ -1,17 +1,22 @@
 #!/usr/bin/env node
 import { resolve, join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { writeFile, readFile } from 'node:fs/promises'
-import { loadCatalog, idPattern } from './catalog.mjs'
+import { readFile } from 'node:fs/promises'
+import { loadCatalog } from './catalog.mjs'
 import { root, build, start } from './build.mjs'
-import { validFilename } from '../src/limits.mjs'
+import { init, scan } from './discover.mjs'
 
 const usage = `TryGit · browser playgrounds for command-line tools
 
-  trygit init [--id mytool] [--wasm file | --go ./cmd/mytool | --rust bin]
+  trygit scan [--readme README.md] [--command name] [--heading Usage] [--json]
+                                   Discover examples and skips without executing them
+  trygit init [--auto] [--id mytool] [--command name] [--heading Usage]
+              [--wasm file | --go ./cmd/mytool | --rust bin | --runtime marked]
               [--readme README.md] [--input-file data.txt] [--repo owner/repo]
+                                   --auto matches commands to conventional project files
   trygit check                     Validate the catalog and compile commands
-  trygit verify                    Run all examples and check documented output
+  trygit verify [--strict-readme]  Run all examples and check documented output
+                                   Strict mode rejects skips and missing README output
   trygit dev [--port 5173]         Work on the examples with a local web server
   trygit build [--out dist]        Build a static site with a README badge
                [--compact]         Compress large modules with Zstandard (Node 22.15+ or 24+)
@@ -23,46 +28,27 @@ Both servers listen on 127.0.0.1 unless you set --host.
 Only build and verify trusted projects.`
 
 const commands = {
-  init: ['config', 'id', 'go', 'rust', 'wasm', 'readme', 'repo', 'input-file'],
+  scan: ['readme', 'command', 'heading', 'json'],
+  init: [
+    'config',
+    'id',
+    'command',
+    'go',
+    'rust',
+    'wasm',
+    'runtime',
+    'readme',
+    'repo',
+    'input-file',
+    'auto',
+    'heading',
+  ],
   check: ['config'],
-  verify: ['config'],
+  verify: ['config', 'strict-readme'],
   dev: ['config', 'port', 'host', 'domain'],
   build: ['config', 'out', 'portable', 'compact'],
   serve: ['out', 'port', 'host', 'domain'],
 }
-async function init(values, config) {
-  const id = values.id ?? 'mytool'
-  if (!idPattern.test(id))
-    throw Error('Use a lowercase tool id with 1–50 letters, numbers, dashes or underscores.')
-  if ([values.go, values.rust, values.wasm].filter(Boolean).length > 1)
-    throw Error('Choose one source from --go, --rust or --wasm.')
-  if (values['input-file'] && !validFilename(values['input-file']))
-    throw Error('Use a simple file name for --input-file.')
-  const source = values.go
-    ? { goPackage: values.go }
-    : values.rust
-      ? { cargoBin: values.rust }
-      : { wasm: values.wasm ?? id + '.wasm' }
-  const tool = {
-    id,
-    description: 'Run ' + id + ' in your browser.',
-    repo: values.repo,
-    ...source,
-    inputFile: values['input-file'],
-    readme: values.readme,
-    examples: values.readme
-      ? undefined
-      : [{ title: 'Basic usage', args: values['input-file'] ?? '', input: 'Hello, world!\n' }],
-  }
-  try {
-    await writeFile(config, JSON.stringify({ tools: [tool] }, null, 2) + '\n', { flag: 'wx' })
-  } catch (error) {
-    if (error.code === 'EEXIST') throw Error(config + ' already exists. Choose another --config path.')
-    throw error
-  }
-  console.log('Created ' + config + '. Edit your examples, then run trygit verify and trygit build.')
-}
-
 async function main() {
   const strings = Object.fromEntries(
     Object.values(commands)
@@ -73,6 +59,9 @@ async function main() {
     allowPositionals: true,
     options: {
       ...strings,
+      auto: { type: 'boolean' },
+      json: { type: 'boolean' },
+      'strict-readme': { type: 'boolean' },
       compact: { type: 'boolean' },
       portable: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
@@ -91,9 +80,12 @@ async function main() {
   }
   const config = resolve(values.config ?? 'trygit.json')
   const out = resolve(values.out ?? 'dist')
+  if (action === 'scan') return scan(values)
   if (action === 'init') return init(values, config)
   if (action === 'serve') return start(null, config, out, values)
   const catalog = await loadCatalog(config)
+  const strictReadme = values['strict-readme']
+  if (!strictReadme) for (const warning of catalog.skipped) console.warn(warning)
   for (const tool of catalog.tools)
     console.log(
       tool.name + ' · ' + tool.examples.length + ' example' + (tool.examples.length === 1 ? '' : 's'),
@@ -103,7 +95,7 @@ async function main() {
       return
     case 'verify': {
       const { verify } = await import('./verify.mjs')
-      return verify(catalog)
+      return verify(catalog, { strictReadme })
     }
     case 'build':
       return build(catalog, out, values.portable, values.compact)
