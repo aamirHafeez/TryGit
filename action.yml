@@ -10,6 +10,12 @@ inputs:
   verify:
     description: Run every trusted preset and compare any documented output
     default: 'false'
+  verify-only:
+    description: Run verification without building or touching the output directory
+    default: 'false'
+  strict-readme:
+    description: Verify and fail on skipped or unchecked commands in the configured README sections
+    default: 'false'
   portable:
     description: Include a standalone trygit-offline.html for use without a server
     default: 'false'
@@ -19,19 +25,25 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@v6
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
       with:
         node-version: 24
+        package-manager-cache: false
     - name: Install TryGit
       shell: bash
       run: npm ci --omit=dev --prefix "$GITHUB_ACTION_PATH" --no-audit --no-fund
     - name: Verify examples
-      if: inputs.verify == 'true'
+      if: inputs.verify == 'true' || inputs.verify-only == 'true' || inputs.strict-readme == 'true'
       shell: bash
       env:
         CONFIG_PATH: ${{ inputs.config }}
-      run: node "$GITHUB_ACTION_PATH/cli/trygit.mjs" verify --config "$CONFIG_PATH"
+        STRICT_README: ${{ inputs.strict-readme }}
+      run: |
+        options=(--config "$CONFIG_PATH")
+        if [[ "$STRICT_README" == true ]]; then options+=(--strict-readme); fi
+        node "$GITHUB_ACTION_PATH/cli/trygit.mjs" verify "${options[@]}"
     - name: Generate playground
+      if: inputs.verify-only != 'true'
       shell: bash
       env:
         CONFIG_PATH: ${{ inputs.config }}

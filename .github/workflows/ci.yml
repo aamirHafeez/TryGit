@@ -59,9 +59,23 @@ jobs:
           go-version: stable
           cache: false
       - run: rustup target add wasm32-wasip1
-      - run: npm ci
+      - name: Check the README through the local action
+        uses: ./
+        with:
+          verify-only: 'true'
+          strict-readme: 'true'
+      - name: Check that verification left no site
+        run: test ! -e dist
       - name: Verify and build Go and Rust sites
         run: |
           for directory in examples/upper examples/words; do
-            (cd "$directory" && node ../../cli/trygit.mjs verify && node ../../cli/trygit.mjs build --portable)
+            (
+              cd "$directory"
+              options=()
+              if [[ "$directory" == examples/words ]]; then options+=(--input-file notes.txt); fi
+              node ../../cli/trygit.mjs init --auto --config detected.json "${options[@]}"
+              node ../../cli/trygit.mjs verify --config detected.json --strict-readme
+              node ../../cli/trygit.mjs verify --strict-readme
+              node ../../cli/trygit.mjs build --portable
+            )
           done
