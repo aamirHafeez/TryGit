@@ -159,24 +159,31 @@ export async function runAdapter(runtime, input, argv, sqlAsset, started = () =>
   const options = optionsFor(runtime, argv)
   const { args } = options
   let result
+  // Vite replaces these booleans at build time. Node has no import.meta.env
+  // and can verify every adapter, independent of the last site built.
   switch (runtime) {
     case 'prettier':
+      if (import.meta.env?.TRYGIT_PRETTIER === false) break
       result = {
         output: await formatCode(input, options, started),
         language: parserLanguages[options.parser],
       }
       break
     case 'sqljs':
+      if (import.meta.env?.TRYGIT_SQLJS === false) break
       result = await sql(input, args, sqlAsset, started)
       break
     case 'yaml':
+      if (import.meta.env?.TRYGIT_YAML === false) break
       result = await yaml(input, args, started)
       break
     case 'marked': {
+      if (import.meta.env?.TRYGIT_MARKED === false) break
       const { marked } = await loadAsset(import('marked'))
       started()
       const output = await marked.parse(input, {
-        gfm: args.includes('--gfm'),
+        // Preserve the CLI's default. Disabling GFM also disables --breaks.
+        gfm: args.includes('--gfm') || marked.defaults.gfm,
         breaks: args.includes('--breaks'),
         pedantic: args.includes('--pedantic'),
       })
@@ -184,6 +191,7 @@ export async function runAdapter(runtime, input, argv, sqlAsset, started = () =>
       break
     }
     case 'terser': {
+      if (import.meta.env?.TRYGIT_TERSER === false) break
       const { minify } = await loadAsset(import('terser'))
       started()
       const out = await minify(input, {
@@ -195,9 +203,8 @@ export async function runAdapter(runtime, input, argv, sqlAsset, started = () =>
       result = { output: out.code ?? '', language: 'js' }
       break
     }
-    default:
-      throw Error('Unsupported runtime ' + runtime)
   }
+  if (!result) throw Error('Unsupported runtime ' + runtime)
   checkOutput(result.output)
   return { ...result, code: 0, stderr: '' }
 }

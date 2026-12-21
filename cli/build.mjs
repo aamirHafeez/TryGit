@@ -152,7 +152,10 @@ function onLog(level, log, report) {
 }
 
 async function settings({ tools = [], offline = false, embed = false, dev = false } = {}) {
-  const formats = dev || tools.some((t) => t.runtime === 'prettier') ? await describePlugins() : []
+  // A dev catalog can change without restarting the server. Production workers
+  // only need the adapters selected by the maintainer, even in a portable file.
+  const includes = (runtime) => dev || tools.some((t) => t.runtime === runtime)
+  const formats = includes('prettier') ? await describePlugins() : []
   return {
     configFile: false,
     envDir: false,
@@ -160,6 +163,11 @@ async function settings({ tools = [], offline = false, embed = false, dev = fals
     base: './',
     define: {
       __TRYGIT_FORMATS__: JSON.stringify(formats),
+      'import.meta.env.TRYGIT_PRETTIER': String(includes('prettier')),
+      'import.meta.env.TRYGIT_SQLJS': String(includes('sqljs')),
+      'import.meta.env.TRYGIT_YAML': String(includes('yaml')),
+      'import.meta.env.TRYGIT_MARKED': String(includes('marked')),
+      'import.meta.env.TRYGIT_TERSER': String(includes('terser')),
       'import.meta.env.TRYGIT_ZSTD': String(tools.some((t) => t.wasmBytes)),
       'import.meta.env.TRYGIT_WASI_ONLY': String(
         tools.length > 0 && tools.every((t) => t.runtime === 'wasi'),
