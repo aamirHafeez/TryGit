@@ -44,6 +44,8 @@ function social(url) {
 <meta name="twitter:card" content="summary_large_image">`
 }
 const demo = { ...tool, examples: [example], wasm: '../' + tool.wasm }
+const readme = await readFile(join(root, '../examples/upper/README.md'), 'utf8')
+const sample = readme.split('## Usage')[1].split('## Build')[0].trim()
 await build({
   root,
   base: './',
@@ -52,6 +54,7 @@ await build({
   configFile: false,
   define: {
     __DEMO__: JSON.stringify(demo),
+    __README_SAMPLE__: JSON.stringify(sample),
     'import.meta.env.TRYGIT_ZSTD': String(!!tool.wasmBytes),
     'import.meta.env.TRYGIT_WASI_ONLY': 'true',
     'import.meta.env.TRYGIT_EMBED_WORKER': 'true',

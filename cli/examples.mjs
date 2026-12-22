@@ -176,6 +176,12 @@ function parseBlock(lines, firstLine, filter, report, allowBare, closed) {
 
 // Source locations belong to diagnostics, never to the generated catalog.
 // An omitted command discovers candidates. Only a matching runtime can verify one.
+/**
+ * @typedef {{title: string, input: string, args: string, expected?: string}} Transcript
+ * @param {string} markdown
+ * @returns {{examples: Array<{command: string, line: number, outputLine: number, example: Transcript}>,
+ *            skipped: Array<{command: string, line: number, reason: string}>}}
+ */
 export function scanReadme(markdown, command = '', heading = '') {
   const report = { examples: [], skipped: [] }
   let inSection = !heading,

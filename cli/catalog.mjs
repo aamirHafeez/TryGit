@@ -14,14 +14,11 @@ import {
 import { validateModule } from '../src/wasm.mjs'
 import { optionsFor, adapterOptions } from '../src/adapters.mjs'
 import { createWasi } from '../src/wasi.mjs'
+import { idPattern, isCargoBin, isGoPackage, isRepository } from './config.mjs'
 
-export const idPattern = /^[a-z0-9][a-z0-9_-]{0,49}$/
+export { idPattern }
 const languages = ['text', 'json', 'js', 'ts', 'sql', 'markdown', 'html', 'go', 'yaml', 'css', 'csv', 'rust']
 const isText = (v) => typeof v === 'string'
-export const isRepository = (v) => isText(v) && /^[\w-]+\/(?!\.{1,2}$)[\w.-]+$/.test(v)
-export const isGoPackage = (pkg) =>
-  isText(pkg) && /^(\.|\.\/[a-zA-Z0-9_./-]+)$/.test(pkg) && !pkg.split('/').includes('..')
-export const isCargoBin = (bin) => isText(bin) && /^[a-zA-Z0-9_][\w-]*$/.test(bin)
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 const required = (condition, message) => {
   if (!condition) throw Error(message)

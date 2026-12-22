@@ -1,6 +1,7 @@
 import { basename, dirname, resolve } from 'node:path'
 import { stat, writeFile } from 'node:fs/promises'
-import { idPattern, isCargoBin, isGoPackage, isRepository, utf8 } from './catalog.mjs'
+import { utf8 } from './catalog.mjs'
+import { initialTool, isCargoBin, isGoPackage, isRepository } from './config.mjs'
 import { argumentsOf, scanReadme } from './examples.mjs'
 import { validFilename } from '../src/limits.mjs'
 import { adapterOptions, optionsFor } from '../src/adapters.mjs'
@@ -119,8 +120,6 @@ export async function init(values, config) {
   const readme = values.readme ?? (auto ? 'README.md' : undefined)
   if (heading && !readme) throw Error('Use --heading with --readme or --auto.')
   if (repo && !isRepository(repo)) throw Error('Use owner/repo for --repo.')
-  if (values['input-file'] && (!validFilename(values['input-file']) || runtime))
-    throw Error('Use a simple file name for --input-file with a WASI command.')
   if (runtime) command ??= adapterCommands[runtime] ?? runtime
   checkCommand(command)
   if (auto) {
@@ -149,29 +148,13 @@ export async function init(values, config) {
         ' with output.',
     )
   }
-  const id =
-    values.id ??
-    (command
-      ? command
-          .toLowerCase()
-          .replaceAll('.', '-')
-          .replace(/^[-_]+/, '')
-      : 'mytool')
-  if (!idPattern.test(id))
-    throw Error('Use a lowercase tool id with 1–50 letters, numbers, dashes or underscores.')
-  const tool = {
-    id,
-    command: command && command !== id ? command : undefined,
-    description: 'Run ' + (command ?? id) + ' in your browser.',
-    repo,
-    ...(source ?? { wasm: id + '.wasm' }),
-    inputFile: values['input-file'],
+  const tool = initialTool(command, source, {
+    id: values.id,
     readme,
     heading,
-    examples: readme
-      ? undefined
-      : [{ title: 'Basic usage', args: values['input-file'] ?? '', input: 'Hello, world!\n' }],
-  }
+    inputFile: values['input-file'],
+    repo,
+  })
   try {
     await writeFile(config, JSON.stringify({ tools: [tool] }, null, 2) + '\n', { flag: 'wx' })
   } catch (error) {
