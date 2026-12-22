@@ -121,6 +121,31 @@ test('scanning and extraction agree on comments, quotes, continuations and locat
   assert.equal(examples[2].example.title, 'README example 1')
 })
 
+test('comments and escaped backslashes do not consume the next command or output line', () => {
+  const text = [
+    '~~~sh',
+    'demo first # note \\',
+    'demo second\\\\',
+    'demo third',
+    '~~~',
+    '~~~console',
+    '$ demo fourth # note \\',
+    'visible',
+    '$ demo "ab \\',
+    '  cd"',
+    'joined',
+    '~~~',
+  ].join('\n')
+  const { examples } = scanReadme(text, 'demo')
+  assert.deepEqual(
+    examples.map(({ line }) => line),
+    [2, 3, 4, 7, 9],
+  )
+  assert.equal(examples[3].example.expected, 'visible')
+  assert.equal(examples[4].example.expected, 'joined')
+  assert.deepEqual(argumentsOf(examples[4].example.args), ['ab   cd'])
+})
+
 test('diagnose matching unsupported shell syntax without leaking text or counting quoted commands', () => {
   const text = [
     '~~~sh',

@@ -64,7 +64,7 @@ function decodeFormat(format, value) {
 // Retain the arguments as written, but only split at unquoted shell operators.
 // This lets us report both sides of an unsupported pipeline without treating
 // "tool" inside a quoted jq expression, input string or comment as a command.
-function splitCommand(line) {
+function splitCommand(line, lines, index) {
   const parts = [],
     operators = []
   let start = 0,
@@ -73,6 +73,14 @@ function splitCommand(line) {
   for (let i = 0; i < line.length; i++) {
     const c = line[i]
     if (c === '\\' && quote !== "'") {
+      // Only an unescaped backslash in the command can consume another line.
+      // A backslash in a comment must not hide the next command or its output.
+      if (i === line.length - 1 && index + 1 < lines.length && !/^\s*\$\s+/.test(lines[index + 1])) {
+        const next = lines[++index].replace(/^\s*>\s+/, '')
+        line = line.slice(0, i) + next
+        i--
+        continue
+      }
       i++
       inWord = true
     } else if (c === quote) quote = ''
@@ -93,7 +101,7 @@ function splitCommand(line) {
     } else if (!quote) inWord = !/\s/.test(c)
   }
   parts.push(line.slice(start).trim())
-  return { parts, operators }
+  return { parts, operators, index }
 }
 
 const producerHint = 'Use echo or printf with a quoted literal as the only input pipe.'
@@ -116,12 +124,6 @@ function readInput(source) {
   return arg + '\n'
 }
 
-function continued(line) {
-  let i = line.length
-  while (i && line[i - 1] === '\\') i--
-  return (line.length - i) % 2 === 1
-}
-
 function parseBlock(lines, firstLine, filter, report, allowBare, closed) {
   const transcript = lines.some((line) => /^\s*\$\s+/.test(line))
   if (!transcript && !allowBare) return
@@ -132,16 +134,12 @@ function parseBlock(lines, firstLine, filter, report, allowBare, closed) {
       if (current) current.output.push(lines[i])
       continue
     }
-    let line = (prompt?.[1] ?? lines[i]).trim()
+    const line = (prompt?.[1] ?? lines[i]).trim()
     const number = firstLine + i
     current = undefined
     if (!line || line.startsWith('#')) continue
-    while (continued(line) && i + 1 < lines.length && !/^\s*\$\s+/.test(lines[i + 1])) {
-      const next = lines[++i].replace(/^\s*>\s+/, '')
-      const before = line.slice(0, -1)
-      line = before + (/\s$/.test(before) ? next.trimStart() : next)
-    }
-    const { parts, operators } = splitCommand(line)
+    const { parts, operators, index } = splitCommand(line, lines, i)
+    i = index
     const tokens = parts.map((part) => part.match(/^(?:\.\/)?([\w.-]{1,128})(?=\s|[<>]|$)/)?.[1])
     const producer = operators[0] === '|' && /^(echo|printf)$/.test(tokens[0])
     const names = new Set(
