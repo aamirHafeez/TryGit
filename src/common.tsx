@@ -1,8 +1,18 @@
-import { useLayoutEffect, useRef, type Ref, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, type MouseEventHandler, type Ref, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 export const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'
 export const portable = document.getElementById('trygit-catalog')?.hasAttribute('data-portable') ?? false
 export type Notice = (text: string) => void
+
+// WebKit doesn't focus buttons on pointer activation. Give the dialog a
+// consistent return target without disturbing shortcuts opened from an editor.
+export function openDialog(open: () => void): MouseEventHandler<HTMLButtonElement> {
+  return (event) => {
+    event.currentTarget.focus({ preventScroll: true })
+    open()
+  }
+}
+
 export function IconButton({
   label,
   children,
@@ -13,7 +23,7 @@ export function IconButton({
 }: {
   label: string
   children: ReactNode
-  onClick: () => void
+  onClick: MouseEventHandler<HTMLButtonElement>
   disabled?: boolean
   pressed?: boolean
   ref?: Ref<HTMLButtonElement>

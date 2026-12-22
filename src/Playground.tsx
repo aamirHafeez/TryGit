@@ -31,7 +31,17 @@ import { Editor } from './Editor'
 import { WasmIcon } from './Icons'
 import { CommandGuide } from './CommandGuide'
 import { HtmlPreview, TablePreview } from './ResultPreview'
-import { copy, download, IconButton, shortcut, Modal, Surface, portable, type Notice } from './common'
+import {
+  copy,
+  download,
+  IconButton,
+  shortcut,
+  Modal,
+  Surface,
+  portable,
+  openDialog,
+  type Notice,
+} from './common'
 import { byteLength, checkInput, inputLimit, normalizeLines, normalizedOutput } from './limits.mjs'
 import { extension, labels, type Drafts, type Lang, type Tool } from './model'
 import { useRunner, type WorkerSlot } from './useRunner'
@@ -240,7 +250,7 @@ export function Playground({ tool, index, select, notify, share, drafts, slot, r
         </div>
       </div>
       {!expanded && (
-        <IconButton label="Command options" onClick={() => show('guide')}>
+        <IconButton label="Command options" onClick={openDialog(() => show('guide'))}>
           <CircleHelp />
         </IconButton>
       )}
@@ -416,7 +426,7 @@ export function Playground({ tool, index, select, notify, share, drafts, slot, r
           {match ? (
             'Matches ' + (example.readme ? 'README' : 'expected') + ' output'
           ) : (
-            <button onClick={() => show('compare')}>Output differs · Show expected</button>
+            <button onClick={openDialog(() => show('compare'))}>Output differs · Show expected</button>
           )}
         </div>
       )}
@@ -485,7 +495,7 @@ export function Playground({ tool, index, select, notify, share, drafts, slot, r
               </span>
             )}
             {tool.local && (
-              <button className="plain" onClick={() => show('remove')}>
+              <button className="plain" onClick={openDialog(() => show('remove'))}>
                 <Trash2 />
                 Remove
               </button>
@@ -524,7 +534,7 @@ export function Playground({ tool, index, select, notify, share, drafts, slot, r
                 className="plain"
                 aria-label="Export config"
                 title="Export config"
-                onClick={() => show('export')}
+                onClick={openDialog(() => show('export'))}
               >
                 <Download />
                 <span>Export config</span>
@@ -534,7 +544,12 @@ export function Playground({ tool, index, select, notify, share, drafts, slot, r
             !portable && (
               <>
                 <i />
-                <button className="plain" aria-label="Share" title="Share original example" onClick={share}>
+                <button
+                  className="plain"
+                  aria-label="Share"
+                  title="Share original example"
+                  onClick={openDialog(share)}
+                >
                   <Link2 />
                   <span>Share</span>
                 </button>
