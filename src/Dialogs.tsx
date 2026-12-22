@@ -1,7 +1,7 @@
 import badgeImage from './badge.svg?inline'
 import { useState, useEffect, useRef } from 'react'
 import { BookOpen, Check, Copy, Download, FileCode2, Link2 } from 'lucide-react'
-import { extractExamples } from '../cli/examples.mjs'
+import { scanReadme } from '../cli/examples.mjs'
 import { copy, download, Modal, portable, shortcut, type Notice } from './common'
 import { validFilename, inputLimit, moduleLimit, checkInput } from './limits.mjs'
 import { getModule } from './modules'
@@ -54,9 +54,14 @@ export function Dialogs({
       const source = readme
         ? new TextDecoder('utf-8', { fatal: true }).decode(await readme.arrayBuffer())
         : ''
-      const examples = extractExamples(source, name).map((e) => ({ ...e, readme: true }))
+      const { examples: parsed, skipped } = scanReadme(source, name)
+      const examples = parsed.map(({ example }) => ({ ...example, readme: true }))
       if (readme && !examples.length)
-        throw Error('No supported examples found. Check the command name or omit the README.')
+        throw Error(
+          skipped.length
+            ? 'Line ' + skipped[0].line + '. ' + skipped[0].reason
+            : 'No supported examples found. Check the command name or omit the README.',
+        )
       for (const e of examples) checkInput(e.input, e.args)
       await getModule(wasm, controller.signal)
       if (controller.signal.aborted) return
@@ -65,8 +70,10 @@ export function Dialogs({
         name,
         command: name,
         local: wasm,
+        localReadme: readme && validFilename(readme.name) ? readme.name : undefined,
         inputFile: fileName || undefined,
-        description: 'Local WASI command · ' + wasm.name,
+        description:
+          'Local WASI command · ' + wasm.name + (skipped.length ? ' · ' + skipped.length + ' skipped' : ''),
         runtime: 'wasi',
         inputLang: 'text',
         outputLang: 'text',
