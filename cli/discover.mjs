@@ -1,6 +1,6 @@
 import { basename, dirname, resolve } from 'node:path'
 import { stat, writeFile } from 'node:fs/promises'
-import { utf8 } from './catalog.mjs'
+import { utf8 } from './files.mjs'
 import { initialTool, isCargoBin, isGoPackage, isRepository } from './config.mjs'
 import { argumentsOf, scanReadme } from './examples.mjs'
 import { validFilename } from '../src/limits.mjs'

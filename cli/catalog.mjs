@@ -15,6 +15,7 @@ import { validateModule } from '../src/wasm.mjs'
 import { optionsFor, adapterOptions } from '../src/adapters.mjs'
 import { createWasi } from '../src/wasi.mjs'
 import { idPattern, isCargoBin, isGoPackage, isRepository } from './config.mjs'
+import { utf8 } from './files.mjs'
 
 export { idPattern }
 const languages = ['text', 'json', 'js', 'ts', 'sql', 'markdown', 'html', 'go', 'yaml', 'css', 'csv', 'rust']
@@ -24,8 +25,6 @@ const required = (condition, message) => {
   if (!condition) throw Error(message)
 }
 const language = (value) => value === undefined || languages.includes(value)
-export const utf8 = async (path) =>
-  normalizeLines(new TextDecoder('utf-8', { fatal: true }).decode(await readFile(path)))
 async function readModule(path) {
   required((await stat(path)).size <= moduleLimit, 'WebAssembly modules can be up to 64 MiB.')
   return readFile(path)

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { test } from 'node:test'
@@ -21,6 +21,21 @@ async function fixture(t, files) {
   return { cwd, run, config, tool }
 }
 const transcript = (...lines) => ['~~~sh', ...lines, '~~~'].join('\n')
+
+test('a source checkout can scan and initialize before installing dependencies', async (t) => {
+  const { cwd, tool } = await fixture(t, {
+    'README.md': transcript("$ echo 'hello' | demo", 'HELLO'),
+    'demo.wasm': 'never executed',
+  })
+  for (const dir of ['cli', 'src']) await cp(dir, join(cwd, dir), { recursive: true })
+  const run = (...args) => spawnSync(process.execPath, ['cli/trygit.mjs', ...args], { cwd, encoding: 'utf8' })
+  const scanned = run('scan', '--json')
+  assert.equal(scanned.status, 0, scanned.stderr)
+  assert.equal(JSON.parse(scanned.stdout).examples[0].hasExpected, true)
+  const created = run('init', '--auto')
+  assert.equal(created.status, 0, created.stderr)
+  assert.equal((await tool()).wasm, 'demo.wasm')
+})
 
 test('scan is read-only, ignores broken configs, and reports metadata without example contents', async (t) => {
   const { cwd, run } = await fixture(t, {

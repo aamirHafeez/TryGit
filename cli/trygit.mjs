@@ -2,8 +2,7 @@
 import { resolve, join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { readFile } from 'node:fs/promises'
-import { loadCatalog } from './catalog.mjs'
-import { root, build, start } from './build.mjs'
+import { root } from './files.mjs'
 import { init, scan } from './discover.mjs'
 
 const usage = `TryGit · browser playgrounds for command-line tools
@@ -80,9 +79,12 @@ async function main() {
   }
   const config = resolve(values.config ?? 'trygit.json')
   const out = resolve(values.out ?? 'dist')
+  // A source checkout can inspect a README and generate a config before npm ci.
   if (action === 'scan') return scan(values)
   if (action === 'init') return init(values, config)
+  const { build, start } = await import('./build.mjs')
   if (action === 'serve') return start(null, config, out, values)
+  const { loadCatalog } = await import('./catalog.mjs')
   const catalog = await loadCatalog(config)
   const strictReadme = values['strict-readme']
   if (!strictReadme) for (const warning of catalog.skipped) console.warn(warning)
