@@ -98,6 +98,12 @@ test('keyboard users can search an editor, leave it, and dismiss the library', a
   await expect(button(page, 'Hide tools')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(button(page, 'Show tools')).toBeFocused()
+  for (const name of ['Share', 'Command options']) {
+    await button(page, name).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(button(page, name)).toBeFocused()
+  }
 })
 
 test('changing tools cancels a pending job and does not overwrite another result', async ({ page }) => {

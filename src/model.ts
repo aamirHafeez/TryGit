@@ -37,6 +37,7 @@ export interface Tool {
   wasmBytes?: number
   inputFile?: string
   local?: File
+  localReadme?: string
 }
 export type Query = { args: string; input: string }
 export interface Job {

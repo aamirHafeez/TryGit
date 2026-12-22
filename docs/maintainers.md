@@ -17,6 +17,32 @@ Choose exactly one source per tool.
 
 Go and Cargo run from the configuration directory. Install the needed toolchain and make its dependencies available first. Compilation can execute project build steps. Review a project before running any TryGit command that loads its config.
 
+## Discover examples
+
+[Check a README in this tab](https://aamirhafeez.github.io/TryGit/start/#scan) to inspect a local UTF-8 file up to 1 MiB or paste a section. Choose a command and click a line number to find its source. Select the project layout and download `trygit.json`. The config names the README, optional heading and tool settings. It excludes example bodies. Pasted text defaults to `README.md`. Save the config in your project and correct any paths before [checking the result](#check-the-result).
+
+The following commands require a current TryGit checkout beside your project and Node 22.13+ (24 recommended). The v0.2.0 package and starter projects use [explicit configuration](#configure-a-site). From your project directory, you can scan or initialize before installing any npm packages.
+
+```sh
+node ../TryGit/cli/trygit.mjs scan --readme README.md
+node ../TryGit/cli/trygit.mjs scan --command upper --heading Usage --json
+node ../TryGit/cli/trygit.mjs init --auto
+```
+
+`scan` reads Markdown without running commands, compiling a project or writing files. The JSON report gives command names, line numbers, `hasExpected` flags and reasons for recognized skips. Check the report for sensitive paths or command names before sharing it. A parsed command still needs a compatible runtime. Plain text, other languages, unsupported command prefixes and unrecognized fences can fall outside the scan.
+
+`init --auto` matches a command in the README to one of the following layouts relative to the config file. A single match writes a linked config. Zero or multiple matches require an explicit choice. The command never overwrites an existing config.
+
+| Project | Matching files |
+| --- | --- |
+| Go | `go.mod` and `cmd/<command>/main.go`, or `main.go` at the root when the module name ends with the command (ignoring a major version suffix) |
+| Rust | `Cargo.toml`, `Cargo.lock` and either `src/bin/<command>.rs` or a default `src/main.rs` matching the package name |
+| Prebuilt WASI | `<command>.wasm` or `bin/<command>.wasm` |
+
+This is a file layout check. For workspaces, unusual package names or several binaries, use `--command` with `--go`, `--rust`, `--wasm` or a supported `--runtime`. For example, `init --auto --command upper --go ./cmd/upper --heading Usage` limits discovery to a single section. Use `--input-file notes.txt` when the argument names a file. An explicit `--id` sets the URL slug. Supply `--command` as well if the actual command differs.
+
+See [a complete test on an existing JSON editor](field-test.md) for an example with both matching and mismatched output.
+
 ## Configure a site
 
 Install the [CLI package](../README.md#install-in-another-repository). Use `npx trygit init --id words --rust words --readme README.md --input-file notes.txt` to create a config. The initializer refuses to overwrite an existing file.
@@ -78,7 +104,7 @@ TWO
 - A block labeled `sh`, `bash`, `shell` or `zsh` with no prompts can contain plain command lines. These become runnable presets without an expected result.
 - The token must match `command` or `./command`. Use a final backslash for a continued command. An optional `>` continuation prompt is accepted.
 - `echo` accepts one quoted literal and appends a newline. Use `echo -n` to omit it. `printf` supports quoted literals, `\n`, `\r`, `\t`, `\\`, `%%` and one `%s` with a quoted value. A command without an input producer receives empty stdin.
-- Arguments are parsed as literal words. Use single quotes around pipes, dollar signs or backticks inside an expression. TryGit never starts a shell. Unsupported command chains, substitutions, redirections and additional pipes are skipped.
+- Arguments are parsed as literal words. Use single quotes around pipes, dollar signs or backticks inside an expression. TryGit never starts a shell. Unsupported command chains, substitutions, redirections and additional pipes are skipped. The current source version recognizes a trailing comment beginning with an unquoted `#` at a word boundary. Quoted hashes and hashes inside words remain literal.
 - Lines after a matching prompt and before the next prompt or fence become expected stdout. Trailing blank lines are ignored. Put explanations outside the block. Review the number of examples printed by `check`. A configured README with no matches fails validation.
 
 ## Check the result
@@ -91,6 +117,8 @@ npx trygit serve
 ```
 
 `check` validates the catalog, builds source commands and checks WASI imports and exports. `verify` also runs **every** example, including browser adapters. It fails on execution errors, nonzero exits, timeouts or mismatched output. A preset with no reference output counts as run only. An expected value of `""` explicitly checks for empty output. Comparison normalizes line endings and one final newline.
+
+With the current source, install dependencies once with `npm ci --prefix ../TryGit`, then run `node ../TryGit/cli/trygit.mjs verify --strict-readme`. Default verification warns about recognized skips and reports each output difference with a file and line when available. Strict mode first requires a linked README and rejects recognized skips or missing expected output for the configured commands and sections. It leaves hand-written presets alone. Neither mode guarantees that every command in arbitrary Markdown was recognized. Review the scan when changing syntax.
 
 `dev` watches the config, referenced READMEs and prebuilt modules. After changing Go or Rust source, restart the development server to recompile it. `serve` previews a finished site on port 4173. Both servers bind to loopback by default. Set `--port` to change the port.
 
@@ -106,11 +134,24 @@ The [Go and Rust starter projects](https://aamirhafeez.github.io/TryGit/start/#s
 
 The check needs no deployment credentials. To test the failure path, change one result line in a starter README and run the same command locally. The error identifies the example and the first line that differs. Restore the result before merging.
 
+For repositories that do not use npm, the current [composite Action](../action.yml) can verify without creating a site. Add this step after checkout and compiler setup in a job with `contents: read`. It pins the implementation to a reviewed source revision. The older v0.2.0 Action lacks these inputs.
+
+```yaml
+- name: Verify README examples
+  uses: aamirHafeez/TryGit@4e2946b13b404da8b3677371314ee546c9fe7b51
+  with:
+    config: trygit.json
+    verify-only: 'true'
+    strict-readme: 'true'
+```
+
+`verify-only` skips site generation and leaves the output directory untouched. Omit `strict-readme` to allow run-only examples. To verify strictly **and** build, set `strict-readme` alone. Each flag enables verification. Keep publishing permissions in a separate trusted job.
+
 ## Build formats
 
 `build` produces a static site without executing the presets. Use `verify` before publishing. A single-tool site opens with the library collapsed. The sidebar toggle or **Ctrl/⌘+K** reveals it.
 
-- The default build compresses WASI files with gzip. `--compact` uses Zstandard for commands of at least 512 KiB and adds a browser decoder. It requires Node 22.15+ or 24+. Small modules keep gzip.
+- The default build compresses WASI files with gzip. `--compact` uses Zstandard for commands of at least 512 KiB and adds a browser decoder. It requires Node 22.15+ or 24+. Small modules keep gzip. The current source omits unused JavaScript tool runtimes from custom builds.
 - `--portable` also writes `trygit-offline.html`. Share that one file for offline use. It embeds the catalog, code, compressed modules, styles, fonts and notices. Open **Docs** to save the notices. Sharing a hosted link is disabled in this edition.
 - The default output is `dist/`. `--out` must point below the current project in a non-hidden directory. Symlinks, `node_modules` and nonempty directories without the TryGit marker are refused. A successful build **replaces the entire marked directory**. Keep your sources and manually maintained files elsewhere. Failed generation leaves the previous site in place.
 

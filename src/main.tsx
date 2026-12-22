@@ -18,7 +18,7 @@ import {
   PanelLeft,
 } from 'lucide-react'
 import { ToolIcon } from './Icons'
-import { IconButton, Surface, shortcut, portable } from './common'
+import { IconButton, Surface, shortcut, portable, openDialog } from './common'
 import { Dialogs, type DialogKind } from './Dialogs'
 import { Playground } from './Playground'
 import { WorkerSlot } from './useRunner'
@@ -232,10 +232,10 @@ function App({ initial, repository }: { initial: Tool[]; repository?: string }) 
       <div className="spacer" />
       <button
         className="publish"
-        onClick={() => {
+        onClick={openDialog(() => {
           closeDrawer()
           open('publish')
-        }}
+        })}
       >
         <Box size={20} />
         <strong>For maintainers</strong>
@@ -246,10 +246,10 @@ function App({ initial, repository }: { initial: Tool[]; repository?: string }) 
       </button>
       <button
         className="plain keys"
-        onClick={() => {
+        onClick={openDialog(() => {
           closeDrawer()
           open('keys')
-        }}
+        })}
       >
         <Keyboard />
         Keyboard shortcuts
@@ -265,7 +265,7 @@ function App({ initial, repository }: { initial: Tool[]; repository?: string }) 
             ref={menu}
             aria-label="Show tools"
             aria-expanded={drawer}
-            onClick={() => setDrawer(true)}
+            onClick={openDialog(() => setDrawer(true))}
           >
             <Menu />
           </button>
@@ -286,7 +286,12 @@ function App({ initial, repository }: { initial: Tool[]; repository?: string }) 
         </div>
         <div className="spacer" />
         <nav aria-label="Playground controls">
-          <button className="plain" title="Documentation" aria-label="Docs" onClick={() => open('docs')}>
+          <button
+            className="plain"
+            title="Documentation"
+            aria-label="Docs"
+            onClick={openDialog(() => open('docs'))}
+          >
             <BookOpen />
             <span>Docs</span>
           </button>
@@ -320,7 +325,7 @@ function App({ initial, repository }: { initial: Tool[]; repository?: string }) 
           >
             {dark ? <Sun /> : <Moon />}
           </IconButton>
-          <button className="secondary add" onClick={() => open('add')}>
+          <button className="secondary add" onClick={openDialog(() => open('add'))}>
             <Plus />
             Add tool
           </button>

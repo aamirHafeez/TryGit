@@ -1,5 +1,6 @@
 import type { Tool } from '../src/model'
 import { WorkerSlot } from '../src/useRunner'
+import './scan'
 
 declare const __DEMO__: Tool
 const tool = __DEMO__
@@ -79,9 +80,11 @@ window.addEventListener('pagehide', () => {
 
 const modal = get<HTMLDialogElement>('tour')
 const video = get<HTMLVideoElement>('clip')
-get('watch').addEventListener('click', (event) => {
+const watch = get('watch')
+watch.addEventListener('click', (event) => {
   if (!modal.showModal || event.ctrlKey || event.metaKey || event.shiftKey) return
   event.preventDefault()
+  watch.focus({ preventScroll: true })
   modal.showModal()
   video.play().catch(() => {})
 })

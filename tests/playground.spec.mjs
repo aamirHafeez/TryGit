@@ -1,6 +1,8 @@
 import { references } from './reference.mjs'
 import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
+import { copyFile, writeFile } from 'node:fs/promises'
+import { loadCatalog } from '../cli/catalog.mjs'
 const { tools } = JSON.parse(readFileSync('dist/catalog.json', 'utf8'))
 const success = async (page) => expect(page.locator('.status .green')).toBeVisible({ timeout: 16000 })
 const button = (page, name) => page.getByRole('button', { name, exact: true })
@@ -67,7 +69,9 @@ test('rerun with changed input, error recovery, reset and download work offline'
   await expect(output(page)).toContainText('atlas')
   expect(traffic).toEqual([])
 })
-test('accept a local WASI module and derive its examples without uploading the file', async ({ page }) => {
+test('accept a local WASI module and derive its examples without uploading the file', async ({
+  page,
+}, info) => {
   await page.goto('./')
   await success(page)
   const requests = []
@@ -82,11 +86,30 @@ test('accept a local WASI module and derive its examples without uploading the f
   await expect(output(page)).toHaveText('[3,4,5]')
   await expect(button(page, 'Share')).toHaveCount(0)
   await button(page, 'Export config').click()
-  const saving = page.waitForEvent('download')
-  await button(page, 'Download trygit.json').click()
-  const saved = JSON.parse(readFileSync(await (await saving).path(), 'utf8'))
-  expect(saved.tools[0].wasm).toBe('gojq.wasm')
-  expect(saved.tools[0].examples[0].expected).toBe('[3,4,5]')
+  const save = async () => {
+    const saving = page.waitForEvent('download')
+    await button(page, 'Download trygit.json').click()
+    return JSON.parse(readFileSync(await (await saving).path(), 'utf8'))
+  }
+  await expect(button(page, 'Link README')).toHaveAttribute('aria-pressed', 'true')
+  const linked = await save()
+  expect(linked.tools[0]).toMatchObject({ wasm: 'gojq.wasm', readme: 'README.md' })
+  expect(linked.tools[0].examples).toBeUndefined()
+  const config = info.outputPath('trygit.json')
+  await writeFile(config, JSON.stringify(linked))
+  await copyFile('tools/gojq.wasm', info.outputPath('gojq.wasm'))
+  await writeFile(info.outputPath('README.md'), "~~~sh\n$ gojq -n '42'\n42\n~~~")
+  expect((await loadCatalog(config)).tools[0].examples[0].expected).toBe('42')
+  await button(page, 'Copy examples').click()
+  const copied = await save()
+  expect(copied.tools[0].examples[0].expected).toBe('[3,4,5]')
+  expect(copied.tools[0].readme).toBeUndefined()
+  await button(page, 'Current input').click()
+  const current = await save()
+  expect(current.tools[0].examples).toHaveLength(1)
+  expect(current.tools[0].examples[0].expected).toBeUndefined()
+  await page.keyboard.press('Escape')
+  await expect(button(page, 'Export config')).toBeFocused()
   expect(requests.filter((method) => method !== 'GET')).toEqual([])
 })
 test('stop a long calculation and recover with a new worker', async ({ page }) => {

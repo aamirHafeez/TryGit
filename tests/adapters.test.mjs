@@ -78,6 +78,14 @@ test('YAML conversion rejects silent integer rounding and respects string identi
   assert.deepEqual(obj, { id: '9007199254740993', text: '東京' })
   await assert.rejects(runAdapter('yaml', 'x: .inf', []), /cannot be converted exactly/)
 })
+test('Marked follows the CLI defaults for GitHub Markdown and line breaks', async () => {
+  const { marked } = await import('marked')
+  const text = '~~done~~\nnext'
+  for (const args of [[], ['--breaks'], ['--gfm'], ['--pedantic']]) {
+    const expected = await marked.parse(text, Object.fromEntries(args.map((flag) => [flag.slice(2), true])))
+    assert.equal((await runAdapter('marked', text, args)).output, expected)
+  }
+})
 test('adapter flags fail explicitly when an option or parser is unsupported', () => {
   for (const [key, args] of [
     ['prettier', ['--parser']],

@@ -27,11 +27,22 @@ import {
 } from 'lucide-react'
 import { MarkGithubIcon } from '@primer/octicons-react'
 import { argumentsOf } from '../cli/examples.mjs'
+import { initialTool } from '../cli/config.mjs'
 import { Editor } from './Editor'
 import { WasmIcon } from './Icons'
 import { CommandGuide } from './CommandGuide'
 import { HtmlPreview, TablePreview } from './ResultPreview'
-import { copy, download, IconButton, shortcut, Modal, Surface, portable, type Notice } from './common'
+import {
+  copy,
+  download,
+  IconButton,
+  shortcut,
+  Modal,
+  Surface,
+  portable,
+  openDialog,
+  type Notice,
+} from './common'
 import { byteLength, checkInput, inputLimit, normalizeLines, normalizedOutput } from './limits.mjs'
 import { extension, labels, type Drafts, type Lang, type Tool } from './model'
 import { useRunner, type WorkerSlot } from './useRunner'
@@ -240,7 +251,7 @@ export function Playground({ tool, index, select, notify, share, drafts, slot, r
         </div>
       </div>
       {!expanded && (
-        <IconButton label="Command options" onClick={() => show('guide')}>
+        <IconButton label="Command options" onClick={openDialog(() => show('guide'))}>
           <CircleHelp />
         </IconButton>
       )}
@@ -416,7 +427,7 @@ export function Playground({ tool, index, select, notify, share, drafts, slot, r
           {match ? (
             'Matches ' + (example.readme ? 'README' : 'expected') + ' output'
           ) : (
-            <button onClick={() => show('compare')}>Output differs · Show expected</button>
+            <button onClick={openDialog(() => show('compare'))}>Output differs · Show expected</button>
           )}
         </div>
       )}
@@ -485,7 +496,7 @@ export function Playground({ tool, index, select, notify, share, drafts, slot, r
               </span>
             )}
             {tool.local && (
-              <button className="plain" onClick={() => show('remove')}>
+              <button className="plain" onClick={openDialog(() => show('remove'))}>
                 <Trash2 />
                 Remove
               </button>
@@ -524,7 +535,7 @@ export function Playground({ tool, index, select, notify, share, drafts, slot, r
                 className="plain"
                 aria-label="Export config"
                 title="Export config"
-                onClick={() => show('export')}
+                onClick={openDialog(() => show('export'))}
               >
                 <Download />
                 <span>Export config</span>
@@ -534,7 +545,12 @@ export function Playground({ tool, index, select, notify, share, drafts, slot, r
             !portable && (
               <>
                 <i />
-                <button className="plain" aria-label="Share" title="Share original example" onClick={share}>
+                <button
+                  className="plain"
+                  aria-label="Share"
+                  title="Share original example"
+                  onClick={openDialog(share)}
+                >
                   <Link2 />
                   <span>Share</span>
                 </button>
@@ -603,56 +619,72 @@ function ExportConfig({
   input: string
   close: () => void
 }) {
-  const [scope, setScope] = useState<'preset' | 'edited'>(tool.examples[0].readme ? 'preset' : 'edited')
-  const examples = scope === 'preset' ? tool.examples : [{ title: 'Basic usage', args, input }]
-  const id =
-    tool.name
-      .toLowerCase()
-      .replace(/[^a-z0-9_-]/g, '-')
-      .replace(/^[-_]+/, '')
-      .slice(0, 50) || 'mytool'
+  const [scope, setScope] = useState<'linked' | 'preset' | 'edited'>(
+    tool.localReadme ? 'linked' : tool.examples[0].readme ? 'preset' : 'edited',
+  )
+  const examples =
+    scope === 'linked'
+      ? undefined
+      : scope === 'preset'
+        ? tool.examples
+        : [{ title: 'Basic usage', args, input }]
+  const config = initialTool(
+    tool.command,
+    { wasm: tool.local!.name },
+    {
+      readme: scope === 'linked' ? tool.localReadme : undefined,
+      inputFile: tool.inputFile,
+    },
+  )
   let message = ''
   try {
-    for (const item of examples) {
+    for (const item of examples ?? []) {
       argumentsOf(item.args)
       checkInput(item.input, item.args)
     }
   } catch (e) {
     message = String(e)
   }
-  const json =
-    JSON.stringify(
-      {
-        tools: [
-          {
-            id,
-            name: tool.name,
-            command: tool.command,
-            wasm: tool.local!.name,
-            inputFile: tool.inputFile,
-            description: 'Run ' + tool.name + ' in your browser.',
-            examples,
-          },
-        ],
-      },
-      null,
-      2,
-    ) + '\n'
+  const json = JSON.stringify({ tools: [{ ...config, name: tool.name, examples }] }, null, 2) + '\n'
   return (
     <Modal title="Export playground" close={close}>
-      <p>
-        Save this configuration next to <code>{tool.local!.name}</code>. It includes the selected example
-        data. Only publish data that you intend to share.
-      </p>
       {tool.examples[0].readme && (
         <div className="tabbar">
-          <button className={scope === 'preset' ? 'active' : ''} onClick={() => setScope('preset')}>
-            README examples
+          {tool.localReadme && (
+            <button
+              aria-pressed={scope === 'linked'}
+              className={scope === 'linked' ? 'active' : ''}
+              onClick={() => setScope('linked')}
+            >
+              Link README
+            </button>
+          )}
+          <button
+            aria-pressed={scope === 'preset'}
+            className={scope === 'preset' ? 'active' : ''}
+            onClick={() => setScope('preset')}
+          >
+            Copy examples
           </button>
-          <button className={scope === 'edited' ? 'active' : ''} onClick={() => setScope('edited')}>
+          <button
+            aria-pressed={scope === 'edited'}
+            className={scope === 'edited' ? 'active' : ''}
+            onClick={() => setScope('edited')}
+          >
             Current input
           </button>
         </div>
+      )}
+      {scope === 'linked' ? (
+        <p>
+          Save next to <code>{tool.local!.name}</code> and <code>{tool.localReadme}</code>. TryGit reads the
+          README again on every verify and build. The config contains only file references and tool settings.
+        </p>
+      ) : (
+        <p>
+          Save next to <code>{tool.local!.name}</code>. This includes a copy of the selected data. Later
+          README edits will have no effect.
+        </p>
       )}
       <pre className="config-preview">{json}</pre>
       {message && <p className="red">{message}</p>}
@@ -660,7 +692,9 @@ function ExportConfig({
         <Download />
         Download trygit.json
       </button>
-      <p>Run the TryGit build command in that directory to generate a static website.</p>
+      <p>
+        Run <code>trygit verify</code> before building. Only publish examples you intend to share.
+      </p>
     </Modal>
   )
 }

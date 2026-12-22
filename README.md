@@ -3,7 +3,7 @@
 <p align="center"><strong>Give the command examples in your README a Run button.</strong></p>
 <p align="center"><a href="https://aamirhafeez.github.io/TryGit/#gojq/4"><img src="src/badge.svg" alt="Try gojq in your browser" /></a></p>
 
-[Try the live example](https://aamirhafeez.github.io/TryGit/start/) · [Watch 22 seconds](https://aamirhafeez.github.io/TryGit/start/trygit-demo.mp4) · [Go and Rust starters](https://aamirhafeez.github.io/TryGit/start/#starters) · [Offline download](https://github.com/aamirHafeez/TryGit/releases/download/v0.2.0/trygit-offline.html) · [Add your tool](#add-your-tool)
+[Try an example](https://aamirhafeez.github.io/TryGit/start/) · [Check your README](https://aamirhafeez.github.io/TryGit/start/#scan) · [Watch 22 seconds](https://aamirhafeez.github.io/TryGit/start/trygit-demo.mp4) · [Go and Rust starters](https://aamirhafeez.github.io/TryGit/start/#starters) · [Offline download](https://github.com/aamirHafeez/TryGit/releases/download/v0.2.0/trygit-offline.html)
 
 TryGit turns a CLI and its README examples into a static playground. Readers can try a command in their browser without installing it. Maintainers can [check the same examples in CI](docs/maintainers.md#add-the-check-to-ci) with `trygit verify` and catch outdated output before a release.
 
@@ -18,7 +18,9 @@ $ echo '[3, 1, 4, 1, 5]' | gojq -c 'map(select(. > 2))'
 
 [![TryGit running a gojq filter on three sample projects](docs/playground.png)](https://aamirhafeez.github.io/TryGit/#gojq/0)
 
-**Which CLI should we try next?** [Share one README example in the pinned thread](https://github.com/aamirHafeez/TryGit/issues/1) with public sample input and the output you expect.
+**Have a CLI?** [Scan a README in your browser](https://aamirhafeez.github.io/TryGit/start/#scan) or [add your tool](#add-your-tool). The checker shows which commands have expected output, which would only run and which it skipped. It reads the text locally without executing it. Actual verification needs a compatible tool.
+
+TryGit works best with deterministic text commands that read stdin or one file. A badge on GitHub opens a static site you control. See [a real JSON editor checked against its own README](docs/field-test.md).
 
 ## Run the catalog
 
@@ -52,6 +54,28 @@ Go commands run as WebAssembly. TryGit provides a focused set of options for the
 
 ## Add your tool
 
+### Start from an existing repository
+
+With Node 24 and a checkout of this source tree next to your project, run the following in **your project**. Scanning and initialization work before you install TryGit's dependencies.
+
+```sh
+node ../TryGit/cli/trygit.mjs scan
+node ../TryGit/cli/trygit.mjs init --auto
+```
+
+The scan is optional. One `init --auto` command matches README examples to a conventional Go, Rust or WASI project and writes `trygit.json` without overwriting an existing file. Use `--heading Usage` to start with one section. Review the config and project before building.
+
+```sh
+npm ci --prefix ../TryGit
+node ../TryGit/cli/trygit.mjs verify --strict-readme
+node ../TryGit/cli/trygit.mjs build --portable
+node ../TryGit/cli/trygit.mjs serve
+```
+
+Open [localhost:4173](http://localhost:4173). Strict verification requires expected output for each recognized README example in scope. For run-only demos, use `verify`. See [discovery rules and manual overrides](docs/maintainers.md#discover-examples). The new scan, auto and strict options require the current source tree. The [v0.2.0 download](#install-in-another-repository) uses explicit setup.
+
+### Try a starter
+
 **Start with a working project.** Download the [Go starter](https://aamirhafeez.github.io/TryGit/start/trygit-go-starter.zip) or [Rust starter](https://aamirhafeez.github.io/TryGit/start/trygit-rust-starter.zip). Each ZIP includes a small CLI, two README examples and a [GitHub Pages workflow](docs/maintainers.md#publish-on-github-pages) you can run manually. [Check the SHA-256 digests](https://aamirhafeez.github.io/TryGit/start/SHA256SUMS.txt).
 
 Extract the archive and open its folder. Use Node 24 with Go 1.22+ or Rust with the `wasm32-wasip1` target.
@@ -67,7 +91,7 @@ Open [localhost:4173](http://localhost:4173). To see the check fail, edit one ex
 
 ### Bring an existing command
 
-For an existing **WASI Preview 1** command, choose **Add tool** and select a trusted `.wasm` file. Optionally select its README or name a virtual input file. Local commands wait for you to press **Run**. Choose **Export config** to save a `trygit.json` next to your module.
+For an existing **WASI Preview 1** command, choose **Add tool** and select a trusted `.wasm` file. Optionally select its README or name a virtual input file. Local commands wait for you to press **Run**. On the [hosted playground](https://aamirhafeez.github.io/TryGit/), **Export config → Link README** keeps the file as the source of examples. Save `trygit.json` next to both files. **Copy examples** saves a snapshot.
 
 To see the complete maintainer workflow from this checkout, try [upper](examples/upper) with Go 1.22+.
 
@@ -119,5 +143,7 @@ The hosted app loads the catalog and required tool assets from the host. Command
 Use trusted tools and inputs. TryGit supports UTF-8 text streams and an optional named input file. Native executables, servers, interactive terminals, network access and direct host filesystem access are outside the WASI interface. A worker provides cancellation and a time limit. Large computations can still use significant memory.
 
 ## Contributing and licenses
+
+Want to try a specific CLI? [Share a public example and its expected output](https://github.com/aamirHafeez/TryGit/issues/1). If you already use TryGit, a link to your README badge and a passing CI run helps us test real integrations.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for test commands and the project layout. TryGit uses the [MIT License](LICENSE). Dependencies, bundled tools, fonts and upstream documentation keep their own licenses. See the [Go notices](public/go-notices.txt), [worker and font notices](public/worker-notices.txt) and generated `dist/licenses.md`.

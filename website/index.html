@@ -42,6 +42,7 @@
       <nav class="wrap" aria-label="Main">
         <a href="../" class="brand"><img src="../public/logo.svg" width="38" height="38" alt="" />TryGit</a>
         <a class="nav-link" href="../#gojq/4">Playground</a>
+        <a class="nav-link secondary-link" id="scan-link" href="#scan" hidden>Check a README</a>
         <a class="nav-link secondary-link" href="#starters">Starters</a>
         <a
           class="nav-link secondary-link"
@@ -158,10 +159,90 @@
             <h2>Start with one command.</h2>
           </div>
           <p>
-            Choose a starter with two working README examples, an output check and a manual GitHub Pages
-            workflow.
+            Use your own README or start with a small Go or Rust project. Each starter includes two examples,
+            an output check and a manual GitHub Pages workflow.
           </p>
         </div>
+        <section id="scan" class="scanner" aria-labelledby="scan-title" hidden>
+          <div class="scan-source">
+            <h3 id="scan-title">Check a README</h3>
+            <p>
+              Find examples before you install anything. The scan runs in this tab without uploading text or
+              executing commands.
+            </p>
+            <div class="scan-row">
+              <label for="markdown">Markdown</label>
+              <input type="file" id="scan-file" accept=".md,.markdown,.mkd,.txt,text/markdown" hidden />
+              <button id="open-readme" type="button">Open file</button>
+            </div>
+            <textarea
+              id="markdown"
+              rows="7"
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              placeholder="Paste a fenced shell block or open a README file."
+            ></textarea>
+            <label for="scan-heading">Limit to heading (optional)</label>
+            <input
+              id="scan-heading"
+              type="text"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="e.g. Usage"
+            />
+            <div class="scan-row scan-controls">
+              <button id="find" type="button" class="btn primary">Scan README</button>
+              <button id="sample" type="button">Use sample</button>
+              <button id="clear" type="button">Clear</button>
+            </div>
+          </div>
+          <div class="scan-review">
+            <h3>Example coverage</h3>
+            <p id="scan-status" role="status" aria-atomic="true"></p>
+            <div id="scan-results" hidden>
+              <label for="scan-command">Command</label>
+              <select id="scan-command"></select>
+              <ul id="scan-lines" aria-label="README lines"></ul>
+              <div id="configure">
+                <div class="scan-fields">
+                  <label
+                    >Project layout
+                    <select id="layout">
+                      <option value="root">Go · main.go</option>
+                      <option value="cmd">Go · cmd/</option>
+                      <option value="rust">Rust · Cargo</option>
+                      <option value="wasm">WASI · .wasm</option>
+                    </select>
+                  </label>
+                  <label
+                    >Input file (optional)
+                    <input
+                      id="virtual-name"
+                      type="text"
+                      autocomplete="off"
+                      autocapitalize="off"
+                      spellcheck="false"
+                      placeholder="e.g. notes.txt"
+                    />
+                  </label>
+                </div>
+                <div class="scan-row scan-controls">
+                  <button type="button" class="btn outline" id="save-config">
+                    <svg aria-hidden="true"><use href="#down" /></svg>Download trygit.json
+                  </button>
+                  <a
+                    href="https://github.com/aamirHafeez/TryGit/blob/main/docs/maintainers.md#check-the-result"
+                    >How to verify</a
+                  >
+                </div>
+                <p id="config-note" role="status"></p>
+              </div>
+            </div>
+          </div>
+        </section>
         <div class="cards">
           <article>
             <div class="row"><span class="language go">Go</span><code>upper</code></div>

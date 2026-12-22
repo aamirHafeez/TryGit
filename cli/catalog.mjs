@@ -1,8 +1,8 @@
 import { mkdtemp, readFile, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, resolve, join } from 'node:path'
+import { dirname, resolve, join, relative } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { extractExamples, argumentsOf } from './examples.mjs'
+import { scanReadme, argumentsOf } from './examples.mjs'
 import {
   checkInput,
   checkOutput,
@@ -14,18 +14,17 @@ import {
 import { validateModule } from '../src/wasm.mjs'
 import { optionsFor, adapterOptions } from '../src/adapters.mjs'
 import { createWasi } from '../src/wasi.mjs'
+import { idPattern, isCargoBin, isGoPackage, isRepository } from './config.mjs'
+import { utf8 } from './files.mjs'
 
-export const idPattern = /^[a-z0-9][a-z0-9_-]{0,49}$/
+export { idPattern }
 const languages = ['text', 'json', 'js', 'ts', 'sql', 'markdown', 'html', 'go', 'yaml', 'css', 'csv', 'rust']
 const isText = (v) => typeof v === 'string'
-const isRepository = (v) => isText(v) && /^[\w-]+\/(?!\.{1,2}$)[\w.-]+$/.test(v)
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 const required = (condition, message) => {
   if (!condition) throw Error(message)
 }
 const language = (value) => value === undefined || languages.includes(value)
-const utf8 = async (path) =>
-  normalizeLines(new TextDecoder('utf-8', { fatal: true }).decode(await readFile(path)))
 async function readModule(path) {
   required((await stat(path)).size <= moduleLimit, 'WebAssembly modules can be up to 64 MiB.')
   return readFile(path)
@@ -38,10 +37,7 @@ export function validateWasi(buffer) {
 }
 
 async function compileGo(pkg, cwd) {
-  required(
-    isText(pkg) && /^(\.|\.\/[a-zA-Z0-9_./-]+)$/.test(pkg) && !pkg.split('/').includes('..'),
-    'goPackage must be . or a local ./path',
-  )
+  required(isGoPackage(pkg), 'goPackage must be . or a local ./path')
   const temp = await mkdtemp(join(tmpdir(), 'trygit-go-'))
   try {
     const output = join(temp, 'command.wasm')
@@ -63,7 +59,7 @@ async function compileGo(pkg, cwd) {
 }
 
 async function compileRust(bin, cwd) {
-  required(isText(bin) && /^[a-zA-Z0-9_][\w-]*$/.test(bin), 'cargoBin must name a binary target.')
+  required(isCargoBin(bin), 'cargoBin must name a binary target.')
   // Read Cargo's artifact messages instead of assuming target/ is in the current project.
   const result = spawnSync(
     'cargo',
@@ -126,7 +122,7 @@ function validateExample(item, runtime, index) {
   }
 }
 
-async function readTool(tool, base, files, sources) {
+async function readTool(tool, base, { files, sources, locations, skipped }) {
   const {
     id,
     name = id,
@@ -162,6 +158,7 @@ async function readTool(tool, base, files, sources) {
     'readmeExamples must be an array.',
   )
   const items = [...(tool.examples ?? [])]
+  const positions = new Map()
   if (tool.readme !== undefined) {
     required(
       isText(tool.readme) && tool.readme.trim() && (tool.heading === undefined || isText(tool.heading)),
@@ -169,15 +166,29 @@ async function readTool(tool, base, files, sources) {
     )
     const path = resolve(base, tool.readme)
     sources.add(path)
-    const parsed = extractExamples(await utf8(path), command, tool.heading)
-    required(parsed.length, 'No supported examples in ' + tool.readme + ' for ' + command)
+    const { examples: parsed, skipped: ignored } = scanReadme(await utf8(path), command, tool.heading)
+    const file = relative(process.cwd(), path) || tool.readme
+    const diagnostics = ignored.map(
+      ({ line, reason }) => file + ':' + line + ' · skipped ' + command + '. ' + reason,
+    )
+    required(
+      parsed.length,
+      'No supported examples in ' +
+        tool.readme +
+        ' for ' +
+        command +
+        '. ' +
+        (diagnostics[0] ?? 'Check the command, heading and shell fences with trygit scan.'),
+    )
+    for (const diagnostic of diagnostics) skipped.push(diagnostic)
     required(
       (tool.readmeExamples?.length ?? 0) <= parsed.length,
       'More README overrides than matching examples.',
     )
-    parsed.forEach((item, i) => {
+    parsed.forEach(({ example: item, line, outputLine }, i) => {
       const meta = tool.readmeExamples?.[i] ?? {}
       required(isObject(meta), 'Each README override must be an object.')
+      positions.set(items.length, { file, line, outputLine })
       items.push({
         ...item,
         title: meta.title ?? item.title,
@@ -188,7 +199,17 @@ async function readTool(tool, base, files, sources) {
     })
   } else required(!tool.heading && !tool.readmeExamples, 'Set readme when using heading or readmeExamples.')
   if (!items.length) items.push({ title: 'Blank input', input: '', args: '' })
-  const examples = items.map((item, i) => validateExample(item, runtime, i))
+  const examples = items.map((item, i) => {
+    const position = positions.get(i)
+    try {
+      const example = validateExample(item, runtime, i)
+      if (position) locations.set(example, position)
+      return example
+    } catch (error) {
+      if (!position) throw error
+      throw Error(position.file + ':' + position.line + ' · ' + error.message)
+    }
+  })
   let wasm
   if (runtime === 'wasi') {
     let bytes
@@ -235,16 +256,18 @@ export async function loadCatalog(path) {
     ids = new Set(),
     sources = new Set([resolve(path)])
   const tools = []
+  // Keep file paths and diagnostic data out of the portable and hosted catalogs.
+  const context = { files, sources, locations: new Map(), skipped: [] }
   for (const tool of config.tools) {
     const id = tool?.id
     required(isText(id) && idPattern.test(id) && !ids.has(id), 'Invalid or duplicate tool id ' + id)
     ids.add(id)
     try {
-      tools.push(await readTool(tool, base, files, sources))
+      tools.push(await readTool(tool, base, context))
     } catch (error) {
       throw Error(id + ': ' + error.message, { cause: error })
     }
   }
   files.set('catalog.json', JSON.stringify({ repository, tools }))
-  return { repository, tools, files, sources }
+  return { repository, tools, ...context }
 }

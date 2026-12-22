@@ -2,6 +2,12 @@
 
 Start with a command or transcript you actually use. Include the smallest public example that demonstrates the change and what you expected it to print. Remove credentials, private paths and personal data from fixtures and issue reports.
 
+## Start with one transcript
+
+Try `node cli/trygit.mjs scan --command upper --readme examples/upper/README.md`. It should find two examples with output. This step works with Node alone. For a parser change, add one small fixture to [tests/examples.test.mjs](tests/examples.test.mjs), including the source line and whether the command should run or be skipped. Run `node --test tests/examples.test.mjs`. Include an unsupported example to guard against silently accepting shell expansion.
+
+For a real integration you can [try a pinned Go project](docs/field-test.md). If you hit a blocker, a short report in the [project thread](https://github.com/aamirHafeez/TryGit/issues/1) with the public README section, expected output and first failing step is useful even without a patch.
+
 ## Local checks
 
 Use Node 24 for the full matrix. The default build also supports Node 22.13+. From a clean checkout, run the following commands.
@@ -33,13 +39,17 @@ npm run preview
 
 Open [the introduction](http://localhost:3000/start/). The demo uses the same gojq module as the playground. The download builder packages selected files from `examples/` with a pinned release of the CLI and action. When changing that version, refresh the starter lockfile and test both extracted projects with `npm ci`, `npm run verify` and `npm run build`.
 
+At [the README checker](http://localhost:3000/start/#scan), try the sample, open a Markdown file, follow a line number and inspect the downloaded config. The website tests disconnect the browser after page load and check that no README text is sent over the network.
+
 ## Project map
 
 | Files | Responsibility |
 | --- | --- |
 | `cli/trygit.mjs`, `cli/build.mjs` | CLI flags, development server, staged static builds and the optional offline edition |
 | `cli/catalog.mjs`, `trygit.schema.json` | Catalog validation, Go and Rust builds, field descriptions and completion |
-| `cli/examples.mjs` | Literal README parsing shared with local imports. Never evaluate shell text |
+| `cli/examples.mjs` | Literal README parsing shared by CLI, checker and local imports. Never evaluate shell text |
+| `cli/discover.mjs`, `cli/config.mjs`, `cli/files.mjs` | Project matching, linked configuration and file handling. Keep discovery usable before `npm ci` |
+| `website/scan.ts` | Local file review, command selection and downloading a linked config without running a command |
 | `cli/verify.mjs`, `src/adapters.mjs`, `src/wasi.mjs` | Worker-based verification and the runtime behavior shared with the browser |
 | `src/formatter.mjs`, `src/prettier.mjs` | Prettier plugin metadata, on-demand parsers and embedded languages |
 | `src/assets.mjs` | Identify failed runtime downloads so the next run can start a fresh worker |
